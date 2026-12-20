@@ -4,10 +4,9 @@ import React, { Component, Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import { DoomFigurine } from "./DoomFigurine";
 
 /* ============================================================================
-   SHADER 1: RAYLEIGH ATMOSPHERE FRESNEL HALO (BLUE FOR EARTH-616 / EMERALD FOR MIRROR EARTH)
+   SHADER 1: RAYLEIGH ATMOSPHERE FRESNEL HALO
    ============================================================================ */
 const ATMOS_VERTEX = /* glsl */ `
   varying vec3 vNormal;
@@ -28,13 +27,13 @@ const ATMOS_FRAGMENT = /* glsl */ `
   void main() {
     vec3 N = normalize(vNormal);
     vec3 V = normalize(cameraPosition - vWorldPos);
-    float rim = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 3.1);
+    float rim = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 3.0);
     gl_FragColor = vec4(uColor, rim * uIntensity);
   }
 `;
 
 /* ============================================================================
-   SHADER 2: INCURSION COLLISION RIFT SHOCKWAVE RING (BLAZING EMERALD + MOLTEN SOLAR)
+   SHADER 2: INCURSION COLLISION RIFT SHOCKWAVE RING
    ============================================================================ */
 const INCURSION_VERTEX = /* glsl */ `
   varying vec2 vUv;
@@ -55,23 +54,23 @@ const INCURSION_FRAGMENT = /* glsl */ `
     float r = length(centered);
     float angle = atan(centered.y, centered.x);
 
-    // Jagged crackling incursion ring between the two colliding Earths
+    float intensity = smoothstep(0.0, 0.35, uScroll) * 0.75 + 0.35 + uPulse * 0.7;
     float crackle = sin(angle * 12.0 + uTime * 3.8) * 0.045
                   + cos(angle * 23.0 - uTime * 5.2) * 0.025;
-    float ringRadius = 0.58 + crackle + uPulse * 0.09;
-    float band = exp(-pow((r - ringRadius) * 11.0, 2.0));
-    float innerFlare = exp(-r * 3.2) * (0.45 + uScroll * 0.4 + uPulse * 0.7);
+    float ringRadius = 0.52 + crackle + uScroll * 0.14 + uPulse * 0.09;
+    float band = exp(-pow((r - ringRadius) * 10.5, 2.0));
+    float innerFlare = exp(-r * 3.1) * (0.35 + uScroll * 0.55 + uPulse * 0.7);
 
     vec3 emerald = vec3(0.118, 0.902, 0.478); // #1EE67A
-    vec3 molten = vec3(1.0, 0.62, 0.16);      // atmospheric fiery impact glow
+    vec3 molten = vec3(1.0, 0.58, 0.14);      // fiery impact plasma
     vec3 coreWhite = vec3(0.92, 1.0, 0.96);
 
-    float mixHot = smoothstep(0.4, 0.95, sin(angle * 5.0 - uTime * 2.4) * 0.5 + 0.5);
-    vec3 col = mix(emerald, molten, mixHot * 0.42);
+    float mixHot = smoothstep(0.35, 0.95, sin(angle * 5.0 - uTime * 2.5) * 0.5 + 0.5);
+    vec3 col = mix(emerald, molten, mixHot * (0.28 + uScroll * 0.35));
     col = mix(col, coreWhite, smoothstep(0.65, 1.0, band));
 
-    float alpha = clamp((band * 1.15 + innerFlare) * (1.0 - smoothstep(0.85, 1.0, r)), 0.0, 1.0);
-    gl_FragColor = vec4(col, alpha * (0.78 + uPulse * 0.35));
+    float alpha = clamp((band * 1.15 + innerFlare) * (1.0 - smoothstep(0.86, 1.0, r)), 0.0, 1.0);
+    gl_FragColor = vec4(col, alpha * intensity);
   }
 `;
 
@@ -89,12 +88,12 @@ const SPARK_VERTEX = /* glsl */ `
 
   void main() {
     vec3 pos = position;
-    float angle = uTime * 0.14 + aPhase * 0.22 + uScroll * 1.9;
+    float angle = uTime * 0.14 + aPhase * 0.22 + uScroll * 2.1;
     float c = cos(angle);
     float s = sin(angle);
     pos.xz = mat2(c, -s, s, c) * pos.xz;
     pos.y += sin(uTime * 0.9 + aPhase) * 0.14;
-    pos *= (1.0 + smoothstep(0.1, 0.7, uScroll) * 1.25 + uPulse * 0.22);
+    pos *= (1.0 + smoothstep(0.08, 0.7, uScroll) * 1.35 + uPulse * 0.24);
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
@@ -112,7 +111,7 @@ const SPARK_FRAGMENT = /* glsl */ `
     if (dist > 0.5) discard;
     float glow = smoothstep(0.5, 0.05, dist);
     vec3 emerald = vec3(0.118, 0.902, 0.478);
-    vec3 ember = vec3(0.98, 0.65, 0.22);
+    vec3 ember = vec3(0.98, 0.62, 0.2);
     vec3 col = mix(emerald, ember, vWarm);
     col = mix(col, vec3(0.95, 1.0, 0.96), glow * 0.35);
     gl_FragColor = vec4(col, glow * vAlpha);
@@ -157,7 +156,7 @@ const RIFT_FRAGMENT = /* glsl */ `
   }
 `;
 
-function DoomsdayIncursionScene({
+function CollidingEarthsScene({
   scrollRef,
   pointerRef,
   pulseRef,
@@ -168,7 +167,6 @@ function DoomsdayIncursionScene({
 }) {
   const { viewport } = useThree();
 
-  // Real NASA Earth textures stored locally in /public/textures/
   const [earthMap, earthNormal, earthSpecular, earthClouds] = useLoader(THREE.TextureLoader, [
     "/textures/earth_atmos_2048.jpg",
     "/textures/earth_normal_2048.jpg",
@@ -181,7 +179,7 @@ function DoomsdayIncursionScene({
   const earthBRef = useRef<THREE.Group>(null);
   const cloudsARef = useRef<THREE.Mesh>(null);
   const cloudsBRef = useRef<THREE.Mesh>(null);
-  const doomRef = useRef<THREE.Group>(null);
+  const riftGroupRef = useRef<THREE.Group>(null);
   const debrisGroupRef = useRef<THREE.Group>(null);
 
   const riftMatRef = useRef<THREE.ShaderMaterial>(null);
@@ -194,8 +192,8 @@ function DoomsdayIncursionScene({
 
   const atmosBlueUniforms = useMemo(
     () => ({
-      uColor: { value: new THREE.Color("#42B8FF") },
-      uIntensity: { value: 0.95 },
+      uColor: { value: new THREE.Color("#44BCFF") },
+      uIntensity: { value: 1.05 },
     }),
     []
   );
@@ -203,7 +201,7 @@ function DoomsdayIncursionScene({
   const atmosEmeraldUniforms = useMemo(
     () => ({
       uColor: { value: new THREE.Color("#1EE67A") },
-      uIntensity: { value: 1.05 },
+      uIntensity: { value: 1.12 },
     }),
     []
   );
@@ -235,34 +233,34 @@ function DoomsdayIncursionScene({
     []
   );
 
-  // 28 floating planetary crust debris shards erupting from the collision seam
+  // 32 floating tectonic debris shards orbiting the collision seam
   const debrisData = useMemo(() => {
     const items: Array<{ pos: [number, number, number]; scale: number; rot: [number, number, number] }> = [];
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 32; i++) {
       const s1 = Math.sin(i * 17.13 + 0.5) * 43758.5453;
       const s2 = Math.sin(i * 43.29 + 2.1) * 43758.5453;
       const s3 = Math.sin(i * 91.77 + 5.3) * 43758.5453;
       const r1 = s1 - Math.floor(s1);
       const r2 = s2 - Math.floor(s2);
       const r3 = s3 - Math.floor(s3);
-      const angle = (i / 28) * Math.PI * 2;
-      const radius = 0.72 + r1 * 0.95;
+      const angle = (i / 32) * Math.PI * 2;
+      const radius = 0.72 + r1 * 1.1;
       items.push({
         pos: [
           Math.cos(angle) * radius,
-          Math.sin(angle) * radius * 0.85,
-          (r2 - 0.5) * 0.7,
+          Math.sin(angle) * radius * 0.86,
+          (r2 - 0.5) * 0.75,
         ],
-        scale: 0.035 + r3 * 0.055,
+        scale: 0.036 + r3 * 0.058,
         rot: [r1 * Math.PI, r2 * Math.PI, r3 * Math.PI],
       });
     }
     return items;
   }, []);
 
-  // 1,050 incursion sparks & floating embers
+  // 1,100 incursion sparks & glowing embers
   const { positions, scales, phases } = useMemo(() => {
-    const count = 1050;
+    const count = 1100;
     const pos = new Float32Array(count * 3);
     const sc = new Float32Array(count);
     const ph = new Float32Array(count);
@@ -276,11 +274,11 @@ function DoomsdayIncursionScene({
       const r3 = s3 - Math.floor(s3);
 
       const t = (i / count) * Math.PI * 2;
-      const ringRadius = 1.65 + r1 * 2.15;
-      const spreadY = (r2 - 0.5) * 2.2;
+      const ringRadius = 1.65 + r1 * 2.2;
+      const spreadY = (r2 - 0.5) * 2.3;
 
       pos[i * 3] = Math.cos(t) * ringRadius;
-      pos[i * 3 + 1] = spreadY + Math.sin(t * 2.0) * 0.4;
+      pos[i * 3 + 1] = spreadY + Math.sin(t * 2.0) * 0.42;
       pos[i * 3 + 2] = Math.sin(t) * ringRadius;
 
       sc[i] = 0.5 + r3 * 1.35;
@@ -290,9 +288,9 @@ function DoomsdayIncursionScene({
   }, []);
 
   const isDesktop = viewport.width > 7.0;
-  // Keeps Hero Incursion + Doom Figurine cleanly on the RIGHT half so left text is 100% unobstructed!
+  // Hero right half — completely unobstructed, zero overlap with left typography
   const heroX = isDesktop ? viewport.width * 0.24 : 0;
-  const baseScale = isDesktop ? 0.94 : 0.64;
+  const baseScale = isDesktop ? 1.02 : 0.68;
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -309,14 +307,18 @@ function DoomsdayIncursionScene({
     const s = smoothScroll.current;
     const pulse = pulseRef.current;
 
-    const heroBlend = THREE.MathUtils.smoothstep(s, 0.02, 0.24);
-    const deepBlend = THREE.MathUtils.smoothstep(s, 0.48, 0.85);
+    // Scroll choreography phases:
+    // 0.00 -> 0.40: Two Earths actively surge closer together toward collision!
+    // 0.12 -> 0.55: Stage orbits & glides smoothly deeper into background behind content cards
+    // 0.72 -> 1.00: Doomsday Emerald Rift Wave rises behind the Footer
+    const collisionProgress = THREE.MathUtils.smoothstep(s, 0.0, 0.42);
+    const heroBlend = THREE.MathUtils.smoothstep(s, 0.04, 0.28);
+    const deepBlend = THREE.MathUtils.smoothstep(s, 0.5, 0.86);
     const waveBlend = THREE.MathUtils.smoothstep(s, 0.72, 0.96);
 
-    // Update shader uniforms
     if (riftMatRef.current) {
       riftMatRef.current.uniforms.uTime.value = t;
-      riftMatRef.current.uniforms.uScroll.value = s;
+      riftMatRef.current.uniforms.uScroll.value = collisionProgress;
       riftMatRef.current.uniforms.uPulse.value = pulse;
     }
     if (sparkMatRef.current) {
@@ -333,48 +335,44 @@ function DoomsdayIncursionScene({
       waveMeshRef.current.position.y = THREE.MathUtils.lerp(-3.4, -1.05, waveBlend);
     }
 
-    // Whole Incursion stage glides back into cosmic depth as you scroll past Hero
     if (stageRef.current) {
       const posX =
-        THREE.MathUtils.lerp(heroX, isDesktop ? -heroX * 0.28 : 0, heroBlend) *
+        THREE.MathUtils.lerp(heroX, isDesktop ? -heroX * 0.26 : 0, heroBlend) *
         (1 - deepBlend * 0.5);
-      const posY = Math.sin(t * 0.75) * 0.06 + heroBlend * 0.25 - deepBlend * 0.5;
-      const posZ = -heroBlend * 2.8 - deepBlend * 2.6;
+      const posY = Math.sin(t * 0.72) * 0.07 + heroBlend * 0.15 - deepBlend * 0.45;
+      const posZ = -heroBlend * 2.5 - deepBlend * 2.4;
+
       stageRef.current.position.set(posX, posY, posZ);
-      stageRef.current.rotation.y = smoothPointer.current.x * 0.16 + heroBlend * 0.45;
-      stageRef.current.rotation.x = -smoothPointer.current.y * 0.1;
-      stageRef.current.scale.setScalar(baseScale * (1 - deepBlend * 0.24));
+      stageRef.current.rotation.y =
+        smoothPointer.current.x * 0.24 + collisionProgress * 0.85;
+      stageRef.current.rotation.x =
+        -smoothPointer.current.y * 0.14 + collisionProgress * 0.22;
+      stageRef.current.rotation.z = collisionProgress * 0.28;
+      stageRef.current.scale.setScalar(baseScale * (1 - deepBlend * 0.22 + pulse * 0.05));
     }
 
-    // Two Real Earths physically converge closer together on scroll & pulse!
-    const converge = heroBlend * 0.34 + pulse * 0.08;
+    // Dramatic Scroll-Driven Earth Convergence (wide gap at Hero -> colliding impact as you scroll!)
+    const approach = collisionProgress * 0.62 + pulse * 0.12;
     if (earthARef.current) {
-      earthARef.current.position.set(-0.92 + converge, 0.68 - converge * 0.62, -0.52);
-      earthARef.current.rotation.y = t * 0.14 + 1.1;
+      earthARef.current.position.set(-1.14 + approach, 0.78 - approach * 0.66, 0.18);
+      earthARef.current.rotation.y = t * 0.15 + s * 2.4 + 1.1;
     }
     if (earthBRef.current) {
-      earthBRef.current.position.set(0.96 - converge, -0.58 + converge * 0.58, -0.68);
-      earthBRef.current.rotation.y = -t * 0.16 + 3.4;
+      earthBRef.current.position.set(1.16 - approach, -0.74 + approach * 0.64, -0.18);
+      earthBRef.current.rotation.y = -t * 0.17 - s * 2.6 + 3.4;
     }
 
-    if (cloudsARef.current) cloudsARef.current.rotation.y = t * 0.05;
-    if (cloudsBRef.current) cloudsBRef.current.rotation.y = -t * 0.06;
+    if (cloudsARef.current) cloudsARef.current.rotation.y = t * 0.055;
+    if (cloudsBRef.current) cloudsBRef.current.rotation.y = -t * 0.065;
 
-    // Shattered debris tumbles around the collision seam
+    // Rift ring expands and intensifies right as the two Earths collide on scroll
+    if (riftGroupRef.current) {
+      const riftScale = 0.82 + collisionProgress * 0.62 + pulse * 0.28;
+      riftGroupRef.current.scale.setScalar(riftScale);
+    }
+
     if (debrisGroupRef.current) {
-      debrisGroupRef.current.rotation.z = t * 0.22 + s * 1.4;
-      debrisGroupRef.current.scale.setScalar(1 + pulse * 0.18);
-    }
-
-    // Doctor Doom Figurine floats commandingly in the foreground of the Hero Incursion
-    if (doomRef.current) {
-      doomRef.current.position.set(
-        0.04,
-        -0.55 + Math.sin(t * 1.15) * 0.055 - heroBlend * 1.4,
-        0.85 - heroBlend * 1.2
-      );
-      const doomScale = THREE.MathUtils.lerp(0.94, 0.45, heroBlend) * (1 - waveBlend * 0.8);
-      doomRef.current.scale.setScalar(Math.max(0.01, doomScale));
+      debrisGroupRef.current.rotation.z = t * 0.24 + s * 2.2;
     }
   });
 
@@ -384,31 +382,29 @@ function DoomsdayIncursionScene({
         {/* ============================================================
             EARTH-616 (UPPER-LEFT — REAL NASA BLUE MARBLE + BLUE HALO)
            ============================================================ */}
-        <group ref={earthARef} position={[-0.92, 0.68, -0.52]} rotation={[0.28, 1.1, 0.22]}>
+        <group ref={earthARef} position={[-1.14, 0.78, 0.18]} rotation={[0.28, 1.1, 0.22]}>
           <mesh>
-            <sphereGeometry args={[1.08, 64, 64]} />
+            <sphereGeometry args={[1.18, 64, 64]} />
             <meshPhongMaterial
               map={earthMap}
               normalMap={earthNormal}
-              normalScale={new THREE.Vector2(1.4, 1.4)}
+              normalScale={new THREE.Vector2(1.5, 1.5)}
               specularMap={earthSpecular}
-              specular={new THREE.Color("#4B7EA8")}
-              shininess={22}
+              specular={new THREE.Color("#528EC2")}
+              shininess={24}
             />
           </mesh>
-          {/* Independent Drifting White Cloud Shell */}
           <mesh ref={cloudsARef}>
-            <sphereGeometry args={[1.102, 48, 48]} />
+            <sphereGeometry args={[1.204, 48, 48]} />
             <meshLambertMaterial
               map={earthClouds}
               transparent
-              opacity={0.78}
+              opacity={0.8}
               depthWrite={false}
             />
           </mesh>
-          {/* Rayleigh Blue Atmospheric Scattering Glow */}
           <mesh>
-            <sphereGeometry args={[1.18, 48, 48]} />
+            <sphereGeometry args={[1.29, 48, 48]} />
             <shaderMaterial
               vertexShader={ATMOS_VERTEX}
               fragmentShader={ATMOS_FRAGMENT}
@@ -422,35 +418,34 @@ function DoomsdayIncursionScene({
         </group>
 
         {/* ============================================================
-            MIRROR / DOOMSDAY EARTH (LOWER-RIGHT — REAL EARTH + EMERALD INCURSION TINT)
+            MIRROR / DOOMSDAY EARTH (LOWER-RIGHT — REAL EARTH + EMERALD HALO)
            ============================================================ */}
-        <group ref={earthBRef} position={[0.96, -0.58, -0.68]} rotation={[-0.32, 3.4, -0.25]}>
+        <group ref={earthBRef} position={[1.16, -0.74, -0.18]} rotation={[-0.32, 3.4, -0.25]}>
           <mesh>
-            <sphereGeometry args={[1.04, 64, 64]} />
+            <sphereGeometry args={[1.12, 64, 64]} />
             <meshPhongMaterial
               map={earthMap}
               color="#B8EBD0"
               normalMap={earthNormal}
-              normalScale={new THREE.Vector2(1.6, 1.6)}
+              normalScale={new THREE.Vector2(1.65, 1.65)}
               specularMap={earthSpecular}
               specular={new THREE.Color("#1EE67A")}
-              emissive={new THREE.Color("#072615")}
-              shininess={26}
+              emissive={new THREE.Color("#072916")}
+              shininess={28}
             />
           </mesh>
           <mesh ref={cloudsBRef}>
-            <sphereGeometry args={[1.062, 48, 48]} />
+            <sphereGeometry args={[1.144, 48, 48]} />
             <meshLambertMaterial
               map={earthClouds}
               color="#D5FFE6"
               transparent
-              opacity={0.7}
+              opacity={0.72}
               depthWrite={false}
             />
           </mesh>
-          {/* Doomsday Emerald Atmospheric Halo */}
           <mesh>
-            <sphereGeometry args={[1.15, 48, 48]} />
+            <sphereGeometry args={[1.23, 48, 48]} />
             <shaderMaterial
               vertexShader={ATMOS_VERTEX}
               fragmentShader={ATMOS_FRAGMENT}
@@ -466,9 +461,9 @@ function DoomsdayIncursionScene({
         {/* ============================================================
             INCURSION COLLISION RIFT & SHATTERED TECTONIC DEBRIS
            ============================================================ */}
-        <group position={[0.02, 0.06, -0.52]} rotation={[0.2, 0.25, -0.58]}>
+        <group ref={riftGroupRef} position={[0.02, 0.02, 0]} rotation={[0.18, 0.25, -0.58]}>
           <mesh>
-            <planeGeometry args={[2.9, 2.9]} />
+            <planeGeometry args={[2.95, 2.95]} />
             <shaderMaterial
               ref={riftMatRef}
               vertexShader={INCURSION_VERTEX}
@@ -487,8 +482,8 @@ function DoomsdayIncursionScene({
                 <dodecahedronGeometry args={[1, 0]} />
                 <meshStandardMaterial
                   color="#39443E"
-                  emissive={i % 3 === 0 ? "#1EE67A" : "#C46D24"}
-                  emissiveIntensity={i % 3 === 0 ? 1.1 : 0.7}
+                  emissive={i % 3 === 0 ? "#1EE67A" : "#D47420"}
+                  emissiveIntensity={i % 3 === 0 ? 1.15 : 0.75}
                   roughness={0.55}
                   metalness={0.65}
                 />
@@ -497,14 +492,7 @@ function DoomsdayIncursionScene({
           </group>
         </group>
 
-        {/* ============================================================
-            FOREGROUND CENTERPIECE: SCULPTED 3D DOCTOR DOOM FIGURINE
-           ============================================================ */}
-        <group ref={doomRef} position={[0.04, -0.55, 0.85]} scale={0.94}>
-          <DoomFigurine pointerRef={pointerRef} pulseRef={pulseRef} />
-        </group>
-
-        {/* Swirling Incursion Embers & Sparks */}
+        {/* Swirling Incursion Sparks & Embers */}
         <points>
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[positions, 3]} />
@@ -594,15 +582,14 @@ export function ContinuousWorldCanvas() {
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0.12, 6.4], fov: 40, near: 0.1, far: 60 }}
+          camera={{ position: [0, 0.08, 6.5], fov: 40, near: 0.1, far: 60 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         >
           <Suspense fallback={null}>
-            {/* Theatrical Sun Key + Doomsday Emerald Incursion Rim Lighting */}
             <ambientLight intensity={0.48} />
-            <directionalLight position={[5.5, 4.5, 5.5]} intensity={2.3} color="#fff9ee" />
-            <directionalLight position={[-5, 1.5, -2]} intensity={2.4} color="#1EE67A" />
-            <pointLight position={[1.5, 0.2, 1.5]} intensity={1.9} color="#1EE67A" distance={9} />
+            <directionalLight position={[5.5, 4.5, 5.5]} intensity={2.4} color="#fff9ee" />
+            <directionalLight position={[-5, 1.5, -2]} intensity={2.5} color="#1EE67A" />
+            <pointLight position={[1.5, 0.2, 1.5]} intensity={2.0} color="#1EE67A" distance={10} />
             <pointLight position={[0, -2.8, 3.2]} intensity={1.1} color="#C49347" distance={10} />
 
             <Environment resolution={256}>
@@ -632,7 +619,7 @@ export function ContinuousWorldCanvas() {
               />
             </Environment>
 
-            <DoomsdayIncursionScene
+            <CollidingEarthsScene
               scrollRef={scrollRef}
               pointerRef={pointerRef}
               pulseRef={pulseRef}
