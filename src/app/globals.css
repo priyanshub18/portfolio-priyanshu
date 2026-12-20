@@ -1,26 +1,196 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-obsidian: #090a0b;
+  --bg-carbon: #121416;
+  --bg-elevated: #181b1e;
+  --bg-paddock: #131810;
+  --accent-lime: #d2ff00;
+  --accent-moss: #b2d428;
+  --text-primary: #ffffff;
+  --text-secondary: #d4d8d0;
+  --text-muted: #989e95;
+  --border-hairline: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --border-lime: rgba(210, 255, 0, 0.45);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-obsidian: var(--bg-obsidian);
+  --color-carbon: var(--bg-carbon);
+  --color-elevated: var(--bg-elevated);
+  --color-paddock: var(--bg-paddock);
+  --color-lime-signal: var(--accent-lime);
+  --color-lime-moss: var(--accent-moss);
+  --color-chalk: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --font-display: var(--font-barlow-condensed), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  color-scheme: dark;
+  scroll-behavior: auto;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: #d2ff00;
+  color: #090a0b;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090a0b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(210, 255, 0, 0.4);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d2ff00;
+}
+
+.bg-telemetry-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.grain-overlay {
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+.font-editorial {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Punchy hero text readability glow over 3D */
+.text-hero-shadow {
+  text-shadow: 0 8px 36px rgba(0, 0, 0, 0.78);
+}
+
+/* Hollow motorsport outline ghost text */
+.text-stroke-subtle {
+  -webkit-text-stroke: 1px rgba(210, 255, 0, 0.16);
+  color: transparent;
+}
+
+.lime-glow {
+  box-shadow:
+    0 0 0 1px rgba(210, 255, 0, 0.35),
+    0 0 42px -8px rgba(210, 255, 0, 0.35);
+}
+
+/* Animated packet pulse along SVG paths */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 10;
+  animation: dash-flow 1.3s linear infinite;
+}
+
+@keyframes pulse-beacon {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.3);
+  }
+}
+
+.animate-beacon {
+  animation: pulse-beacon 2s ease-in-out infinite;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 26s linear infinite;
+}
+
+/* Button diagonal wipe fill */
+.btn-wipe {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-wipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #ffffff;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.38s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.btn-wipe:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Lenis smooth scroll helpers */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dash-flow,
+  .animate-beacon,
+  .animate-marquee {
+    animation: none;
+  }
 }
