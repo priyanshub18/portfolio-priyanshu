@@ -6,9 +6,9 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 
 /* ============================================================================
-   SHADER 1: LIQUID-OBSIDIAN SCULPTED CORE
+   SHADER 1: FORGED TITANIUM & CRACKED DOOMSDAY EMERALD FISSURE CORE
    ============================================================================ */
-const CORE_VERTEX = /* glsl */ `
+const DOOM_CORE_VERTEX = /* glsl */ `
   uniform float uTime;
   uniform float uScroll;
   uniform float uPulse;
@@ -16,6 +16,7 @@ const CORE_VERTEX = /* glsl */ `
 
   varying vec3 vNormal;
   varying vec3 vWorldPos;
+  varying vec3 vLocalPos;
   varying float vDisplace;
 
   vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -66,21 +67,23 @@ const CORE_VERTEX = /* glsl */ `
     return 42.0 * dot(m * m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
   }
 
+  // Ridged armored fracture noise (sharp metallic crevices + emerald fault lines)
   float evalDisplace(vec3 p) {
-    float freq = 1.45 + uScroll * 0.9;
-    float t = uTime * 0.36;
-    float n1 = snoise(p * freq + vec3(t, -t * 0.7, t * 0.4));
-    float n2 = snoise(p * (freq * 2.2) - vec3(t * 0.8, t * 0.5, -t * 0.6)) * 0.42;
-    float pointerWave = sin(p.x * 3.0 + uPointer.x * 2.5) * cos(p.y * 3.0 + uPointer.y * 2.5) * 0.08;
-    float shockwave = sin(p.y * 9.0 - uTime * 12.0) * uPulse * 0.16;
-    return (n1 + n2) * (0.24 + uScroll * 0.12) + pointerWave + shockwave;
+    float freq = 1.65 + uScroll * 0.75;
+    float t = uTime * 0.28;
+    float ridge1 = 1.0 - abs(snoise(p * freq + vec3(t, -t * 0.5, t * 0.35)));
+    float ridge2 = 1.0 - abs(snoise(p * (freq * 2.15) - vec3(t * 0.65, t * 0.45, -t * 0.5)));
+    float fractured = pow(ridge1, 2.2) * 0.22 + pow(ridge2, 2.6) * 0.11;
+    float pointerWave = sin(p.x * 3.2 + uPointer.x * 2.4) * cos(p.y * 3.2 + uPointer.y * 2.4) * 0.05;
+    float shockwave = sin(p.y * 10.0 - uTime * 13.0) * uPulse * 0.16;
+    return fractured + pointerWave + shockwave;
   }
 
   void main() {
     float d = evalDisplace(position);
     vec3 displaced = position + normal * d;
 
-    float eps = 0.025;
+    float eps = 0.024;
     vec3 tangent = normalize(cross(normal, abs(normal.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0)));
     vec3 bitangent = normalize(cross(normal, tangent));
     vec3 pT = position + tangent * eps;
@@ -90,6 +93,7 @@ const CORE_VERTEX = /* glsl */ `
     vec3 perturbedNormal = normalize(cross(dT, dB));
 
     vDisplace = d;
+    vLocalPos = position;
     vec4 worldPosition = modelMatrix * vec4(displaced, 1.0);
     vWorldPos = worldPosition.xyz;
     vNormal = normalize(mat3(modelMatrix) * perturbedNormal);
@@ -98,7 +102,7 @@ const CORE_VERTEX = /* glsl */ `
   }
 `;
 
-const CORE_FRAGMENT = /* glsl */ `
+const DOOM_CORE_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uScroll;
   uniform float uPulse;
@@ -107,92 +111,104 @@ const CORE_FRAGMENT = /* glsl */ `
 
   varying vec3 vNormal;
   varying vec3 vWorldPos;
+  varying vec3 vLocalPos;
   varying float vDisplace;
 
   void main() {
     vec3 N = normalize(vNormal);
     vec3 V = normalize(cameraPosition - vWorldPos);
 
-    vec3 keyLight = normalize(vec3(3.5 + uPointer.x * 2.5, 4.2 + uPointer.y * 2.0, 4.0));
-    vec3 rimLight = normalize(vec3(-4.0, -1.2, -2.5));
+    vec3 keyLight = normalize(vec3(3.4 + uPointer.x * 2.5, 4.5 + uPointer.y * 2.0, 4.2));
+    vec3 rimLight = normalize(vec3(-4.2, -1.0, -2.6));
 
     float diffKey = max(dot(N, keyLight), 0.0);
     float diffRim = max(dot(N, rimLight), 0.0);
 
     vec3 H1 = normalize(keyLight + V);
-    float spec1 = pow(max(dot(N, H1), 0.0), 54.0);
+    float specSteel = pow(max(dot(N, H1), 0.0), 42.0);
 
     vec3 H2 = normalize(rimLight + V);
-    float spec2 = pow(max(dot(N, H2), 0.0), 28.0);
+    float specArcane = pow(max(dot(N, H2), 0.0), 22.0);
 
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.5);
 
-    vec3 obsidian = vec3(0.04, 0.048, 0.044);
-    vec3 carbonSheen = vec3(0.14, 0.16, 0.13);
-    vec3 mossLime = vec3(0.66, 0.78, 0.20);
-    vec3 signalLime = vec3(0.824, 1.0, 0.0);
-    vec3 coolWhite = vec3(0.96, 0.98, 0.94);
+    // Avengers: Doomsday forged titanium + cloak shadow + emerald fissure palette
+    vec3 darkIron = vec3(0.045, 0.055, 0.050);
+    vec3 forgedTitanium = vec3(0.24, 0.27, 0.25);
+    vec3 brushedSilver = vec3(0.86, 0.87, 0.84);
+    vec3 cloakEmerald = vec3(0.07, 0.45, 0.24);
+    vec3 arcaneEmerald = vec3(0.118, 0.902, 0.478); // #1EE67A
+    vec3 latverianBronze = vec3(0.768, 0.576, 0.278); // #C49347
 
-    float contourWave = abs(fract((vDisplace * 9.5) - uTime * 0.14) - 0.5);
-    float contourLine = 1.0 - smoothstep(0.025, 0.068, contourWave);
-    float crestMask = smoothstep(0.02, 0.26, vDisplace);
+    // Glowing emerald arcane seams bleeding through the armor crevices
+    float fissureMask = smoothstep(0.14, 0.29, vDisplace);
+    float energyPulse = 0.78 + 0.22 * sin(uTime * 2.6 + vLocalPos.y * 4.0);
+    float fineCrack = 1.0 - smoothstep(0.015, 0.045, abs(fract(vDisplace * 7.5 - uTime * 0.08) - 0.5));
 
-    vec3 color = mix(obsidian, carbonSheen, diffKey * 0.75 + 0.15);
-    color += mossLime * diffRim * 0.34;
-    color += coolWhite * spec1 * 0.75;
-    color += signalLime * spec2 * 0.65;
-    color += signalLime * fresnel * (0.98 + uScroll * 0.4 + uPulse * 0.9);
-    color += signalLime * contourLine * (0.24 + crestMask * 0.56 + uPulse * 0.55);
+    vec3 color = mix(darkIron, forgedTitanium, diffKey * 0.82 + 0.14);
+    color += cloakEmerald * diffRim * 0.65;
+    color += brushedSilver * specSteel * 0.82;
+    color += arcaneEmerald * specArcane * 0.72;
+
+    // Electric Doomsday emerald fissure bleed + bronze edge glint
+    color += arcaneEmerald * fissureMask * energyPulse * (0.95 + uPulse * 0.9);
+    color += arcaneEmerald * fineCrack * (0.28 + uPulse * 0.45);
+    color += mix(arcaneEmerald, latverianBronze, 0.22) * fresnel * (1.05 + uScroll * 0.35 + uPulse * 0.8);
 
     gl_FragColor = vec4(color, uOpacity);
   }
 `;
 
 /* ============================================================================
-   SHADER 2: SLIPSTREAM PARTICLE GALAXY
+   SHADER 2: RISING MYSTIC EMERALD & BRONZE EMBERS
    ============================================================================ */
-const PARTICLE_VERTEX = /* glsl */ `
+const EMBER_VERTEX = /* glsl */ `
   uniform float uTime;
   uniform float uScroll;
   uniform float uPulse;
   attribute float aScale;
   attribute float aPhase;
   varying float vAlpha;
+  varying float vWarm;
 
   void main() {
     vec3 pos = position;
-    float angle = uTime * 0.14 + aPhase * 0.15 + uScroll * 2.2;
+    float angle = uTime * 0.12 + aPhase * 0.18 + uScroll * 2.1;
     float c = cos(angle);
     float s = sin(angle);
     pos.xz = mat2(c, -s, s, c) * pos.xz;
-    pos.y += sin(uTime * 0.8 + aPhase) * 0.12;
+    pos.y += sin(uTime * 0.75 + aPhase) * 0.18;
 
-    // Expand gracefully into a sweeping starfield slipstream mid-page
     float spread = 1.0 + smoothstep(0.12, 0.65, uScroll) * 1.45 + uPulse * 0.24;
     pos *= spread;
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
-    gl_PointSize = clamp((aScale * (34.0 + uPulse * 14.0)) / -mvPos.z, 1.5, 8.0);
-    vAlpha = 0.28 + 0.48 * (0.5 + 0.5 * sin(uTime * 1.8 + aPhase));
+    gl_PointSize = clamp((aScale * (34.0 + uPulse * 14.0)) / -mvPos.z, 1.5, 8.2);
+    vAlpha = 0.3 + 0.52 * (0.5 + 0.5 * sin(uTime * 2.0 + aPhase));
+    vWarm = step(0.84, fract(aPhase * 3.17));
   }
 `;
 
-const PARTICLE_FRAGMENT = /* glsl */ `
+const EMBER_FRAGMENT = /* glsl */ `
   varying float vAlpha;
+  varying float vWarm;
   void main() {
     float dist = length(gl_PointCoord - vec2(0.5));
     if (dist > 0.5) discard;
-    float glow = smoothstep(0.5, 0.06, dist);
-    vec3 col = mix(vec3(0.824, 1.0, 0.0), vec3(0.96, 0.98, 0.94), glow * 0.45);
+    float glow = smoothstep(0.5, 0.05, dist);
+    vec3 emerald = vec3(0.118, 0.902, 0.478);
+    vec3 bronze = vec3(0.82, 0.64, 0.34);
+    vec3 col = mix(emerald, bronze, vWarm);
+    col = mix(col, vec3(0.92, 1.0, 0.95), glow * 0.35);
     gl_FragColor = vec4(col, glow * vAlpha);
   }
 `;
 
 /* ============================================================================
-   SHADER 3: FOOTER TOPOGRAPHIC WAVE HORIZON
+   SHADER 3: FOOTER DOOMSDAY ARCANE RIFT HORIZON WAVE
    ============================================================================ */
-const WAVE_VERTEX = /* glsl */ `
+const RIFT_VERTEX = /* glsl */ `
   uniform float uTime;
   uniform vec2 uPointer;
   varying float vElev;
@@ -203,7 +219,7 @@ const WAVE_VERTEX = /* glsl */ `
     vec3 pos = position;
     float w1 = sin(pos.x * 0.68 + uTime * 0.55) * cos(pos.y * 0.54 - uTime * 0.42);
     float w2 = sin((pos.x + pos.y) * 0.44 - uTime * 0.35) * 0.55;
-    float mouseBump = exp(-distance(uv, uPointer * 0.5 + 0.5) * 3.5) * 0.7;
+    float mouseBump = exp(-distance(uv, uPointer * 0.5 + 0.5) * 3.5) * 0.72;
     float elev = (w1 + w2) * 0.52 + mouseBump;
     pos.z += elev;
     vElev = elev;
@@ -211,7 +227,7 @@ const WAVE_VERTEX = /* glsl */ `
   }
 `;
 
-const WAVE_FRAGMENT = /* glsl */ `
+const RIFT_FRAGMENT = /* glsl */ `
   uniform float uWaveAlpha;
   varying float vElev;
   varying vec2 vUv;
@@ -220,14 +236,14 @@ const WAVE_FRAGMENT = /* glsl */ `
     float edgeFade = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x)
                    * smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
     float crest = smoothstep(-0.2, 0.75, vElev);
-    vec3 olive = vec3(0.24, 0.32, 0.12);
-    vec3 lime = vec3(0.824, 1.0, 0.0);
-    vec3 col = mix(olive, lime, crest);
-    gl_FragColor = vec4(col, edgeFade * (0.15 + crest * 0.42) * uWaveAlpha);
+    vec3 darkCloak = vec3(0.05, 0.26, 0.14);
+    vec3 emerald = vec3(0.118, 0.902, 0.478);
+    vec3 col = mix(darkCloak, emerald, crest);
+    gl_FragColor = vec4(col, edgeFade * (0.16 + crest * 0.46) * uWaveAlpha);
   }
 `;
 
-function ContinuousWorldScene({
+function DoomsdayWorldScene({
   scrollRef,
   pointerRef,
   pulseRef,
@@ -239,12 +255,12 @@ function ContinuousWorldScene({
   const { viewport } = useThree();
   const rootRef = useRef<THREE.Group>(null);
   const coreMatRef = useRef<THREE.ShaderMaterial>(null);
-  const particleMatRef = useRef<THREE.ShaderMaterial>(null);
+  const emberMatRef = useRef<THREE.ShaderMaterial>(null);
   const waveMatRef = useRef<THREE.ShaderMaterial>(null);
   const waveMeshRef = useRef<THREE.Mesh>(null);
-  const shroud1Ref = useRef<THREE.Group>(null);
-  const shroud2Ref = useRef<THREE.Group>(null);
-  const shroud3Ref = useRef<THREE.Group>(null);
+  const ring1Ref = useRef<THREE.Group>(null);
+  const ring2Ref = useRef<THREE.Group>(null);
+  const ring3Ref = useRef<THREE.Group>(null);
 
   const smoothScroll = useRef(0);
   const smoothPointer = useRef(new THREE.Vector2(0, 0));
@@ -260,7 +276,7 @@ function ContinuousWorldScene({
     []
   );
 
-  const particleUniforms = useMemo(
+  const emberUniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uScroll: { value: 0 },
@@ -279,7 +295,7 @@ function ContinuousWorldScene({
   );
 
   const { positions, scales, phases } = useMemo(() => {
-    const count = 1050;
+    const count = 1100;
     const pos = new Float32Array(count * 3);
     const sc = new Float32Array(count);
     const ph = new Float32Array(count);
@@ -293,11 +309,11 @@ function ContinuousWorldScene({
       const r3 = s3 - Math.floor(s3);
 
       const t = (i / count) * Math.PI * 2;
-      const ringRadius = 2.0 + r1 * 1.65;
-      const spreadY = (r2 - 0.5) * 1.9;
+      const ringRadius = 1.95 + r1 * 1.7;
+      const spreadY = (r2 - 0.5) * 1.95;
 
       pos[i * 3] = Math.cos(t) * ringRadius;
-      pos[i * 3 + 1] = spreadY + Math.sin(t * 2.0) * 0.4;
+      pos[i * 3 + 1] = spreadY + Math.sin(t * 2.0) * 0.42;
       pos[i * 3 + 2] = Math.sin(t) * ringRadius;
 
       sc[i] = 0.55 + r3 * 1.35;
@@ -307,7 +323,6 @@ function ContinuousWorldScene({
   }, []);
 
   const isDesktop = viewport.width > 7.0;
-  // Keeps hero sculpture strictly on the right side so left typography is NEVER covered!
   const heroX = isDesktop ? viewport.width * 0.24 : 0;
   const baseScale = isDesktop ? 0.96 : 0.66;
 
@@ -326,16 +341,13 @@ function ContinuousWorldScene({
     const s = smoothScroll.current;
     const pulse = pulseRef.current;
 
-    // Choreographed 4-chapter journey across page scroll (0 -> 1):
-    // Chapter 1 (0.00 - 0.16): Hero right half, crisp & full prominence
-    // Chapter 2 (0.16 - 0.55): Glides toward center-back, shrouds flare wide, soft dimmed opacity behind cards
-    // Chapter 3 (0.55 - 0.82): Pulls deeper into space while particles expand into slipstream starfield
-    // Chapter 4 (0.82 - 1.00): Topographic wireframe wave horizon rises at the footer
     const heroBlend = THREE.MathUtils.smoothstep(s, 0.02, 0.22);
     const deepBlend = THREE.MathUtils.smoothstep(s, 0.48, 0.84);
     const waveBlend = THREE.MathUtils.smoothstep(s, 0.72, 0.96);
 
-    const posX = THREE.MathUtils.lerp(heroX, isDesktop ? -heroX * 0.35 : 0, heroBlend) * (1 - deepBlend * 0.5);
+    const posX =
+      THREE.MathUtils.lerp(heroX, isDesktop ? -heroX * 0.35 : 0, heroBlend) *
+      (1 - deepBlend * 0.5);
     const posY = Math.sin(t * 0.85) * 0.09 + heroBlend * 0.15 - deepBlend * 0.4;
     const posZ = -heroBlend * 2.4 - deepBlend * 2.2;
     const coreOpacity = THREE.MathUtils.lerp(1.0, 0.26, heroBlend) * (1 - waveBlend * 0.7);
@@ -349,10 +361,10 @@ function ContinuousWorldScene({
       coreMatRef.current.uniforms.uPointer.value.copy(smoothPointer.current);
     }
 
-    if (particleMatRef.current) {
-      particleMatRef.current.uniforms.uTime.value = t;
-      particleMatRef.current.uniforms.uScroll.value = s;
-      particleMatRef.current.uniforms.uPulse.value = pulse;
+    if (emberMatRef.current) {
+      emberMatRef.current.uniforms.uTime.value = t;
+      emberMatRef.current.uniforms.uScroll.value = s;
+      emberMatRef.current.uniforms.uPulse.value = pulse;
     }
 
     if (waveMatRef.current) {
@@ -367,107 +379,110 @@ function ContinuousWorldScene({
 
     if (rootRef.current) {
       rootRef.current.position.set(posX, posY, posZ);
-      rootRef.current.rotation.y = t * 0.14 + smoothPointer.current.x * 0.35 + s * Math.PI * 1.4;
+      rootRef.current.rotation.y = t * 0.13 + smoothPointer.current.x * 0.35 + s * Math.PI * 1.4;
       rootRef.current.rotation.x = 0.18 - smoothPointer.current.y * 0.22 + heroBlend * 0.35;
       rootRef.current.scale.setScalar(dynScale);
     }
 
-    if (shroud1Ref.current) {
-      shroud1Ref.current.rotation.z = t * 0.32 + s * 3.2;
-      shroud1Ref.current.scale.setScalar(1 + heroBlend * 0.42 + pulse * 0.18);
+    if (ring1Ref.current) {
+      ring1Ref.current.rotation.z = t * 0.28 + s * 3.1;
+      ring1Ref.current.scale.setScalar(1 + heroBlend * 0.42 + pulse * 0.18);
     }
 
-    if (shroud2Ref.current) {
-      shroud2Ref.current.rotation.z = -t * 0.24 - s * 2.6;
-      shroud2Ref.current.scale.setScalar(1 + heroBlend * 0.55 + pulse * 0.22);
+    if (ring2Ref.current) {
+      ring2Ref.current.rotation.z = -t * 0.22 - s * 2.5;
+      ring2Ref.current.scale.setScalar(1 + heroBlend * 0.55 + pulse * 0.22);
     }
 
-    if (shroud3Ref.current) {
-      shroud3Ref.current.rotation.z = t * 0.18 + s * 1.8;
-      shroud3Ref.current.scale.setScalar(1 + heroBlend * 0.38 + pulse * 0.15);
+    if (ring3Ref.current) {
+      ring3Ref.current.rotation.z = t * 0.15 + s * 1.7;
+      ring3Ref.current.scale.setScalar(1 + heroBlend * 0.38 + pulse * 0.15);
     }
   });
 
   return (
     <>
       <group ref={rootRef} position={[heroX, 0, 0]}>
+        {/* Fractured Forged Titanium & Doomsday Emerald Core */}
         <mesh>
           <icosahedronGeometry args={[1.28, 48]} />
           <shaderMaterial
             ref={coreMatRef}
-            vertexShader={CORE_VERTEX}
-            fragmentShader={CORE_FRAGMENT}
+            vertexShader={DOOM_CORE_VERTEX}
+            fragmentShader={DOOM_CORE_FRAGMENT}
             uniforms={coreUniforms}
             transparent
           />
         </mesh>
 
-        <group ref={shroud1Ref} rotation={[0.55, 0.25, 0]}>
+        {/* Armored Gunmetal & Emerald Energy Portal Shroud 01 */}
+        <group ref={ring1Ref} rotation={[0.58, 0.22, 0]}>
           <mesh>
-            <torusGeometry args={[1.82, 0.055, 24, 96, Math.PI * 0.72]} />
+            <torusGeometry args={[1.82, 0.06, 24, 96, Math.PI * 0.72]} />
             <meshPhysicalMaterial
-              color="#111412"
-              metalness={0.94}
-              roughness={0.14}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
+              color="#3C4440"
+              metalness={0.96}
+              roughness={0.22}
+              clearcoat={0.85}
             />
           </mesh>
           <mesh rotation={[0, 0, Math.PI]}>
-            <torusGeometry args={[1.82, 0.055, 24, 96, Math.PI * 0.72]} />
+            <torusGeometry args={[1.82, 0.06, 24, 96, Math.PI * 0.72]} />
             <meshPhysicalMaterial
-              color="#111412"
-              metalness={0.94}
-              roughness={0.14}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
+              color="#3C4440"
+              metalness={0.96}
+              roughness={0.22}
+              clearcoat={0.85}
             />
           </mesh>
           <mesh>
-            <torusGeometry args={[1.88, 0.009, 12, 120]} />
-            <meshBasicMaterial color="#D2FF00" transparent opacity={0.78} />
+            <torusGeometry args={[1.89, 0.01, 12, 120]} />
+            <meshBasicMaterial color="#1EE67A" transparent opacity={0.82} />
           </mesh>
         </group>
 
-        <group ref={shroud2Ref} rotation={[-0.78, 0.65, 0.4]}>
+        {/* Latverian Forged Bronze & Emerald Mystic Ring 02 */}
+        <group ref={ring2Ref} rotation={[-0.78, 0.65, 0.4]}>
           <mesh>
-            <torusGeometry args={[2.16, 0.036, 20, 96, Math.PI * 0.55]} />
+            <torusGeometry args={[2.18, 0.038, 20, 96, Math.PI * 0.56]} />
             <meshPhysicalMaterial
-              color="#161A14"
+              color="#6E542B"
               metalness={0.92}
-              roughness={0.16}
-              clearcoat={1}
+              roughness={0.26}
+              clearcoat={0.7}
             />
           </mesh>
           <mesh rotation={[0, 0, Math.PI]}>
-            <torusGeometry args={[2.16, 0.036, 20, 96, Math.PI * 0.55]} />
+            <torusGeometry args={[2.18, 0.038, 20, 96, Math.PI * 0.56]} />
             <meshPhysicalMaterial
-              color="#161A14"
+              color="#6E542B"
               metalness={0.92}
-              roughness={0.16}
-              clearcoat={1}
+              roughness={0.26}
+              clearcoat={0.7}
             />
           </mesh>
           {[0, Math.PI].map((rot, idx) => (
-            <mesh key={idx} position={[Math.cos(rot) * 2.16, Math.sin(rot) * 2.16, 0]}>
-              <sphereGeometry args={[0.06, 20, 20]} />
+            <mesh key={idx} position={[Math.cos(rot) * 2.18, Math.sin(rot) * 2.18, 0]}>
+              <octahedronGeometry args={[0.085, 0]} />
               <meshStandardMaterial
-                color="#D2FF00"
-                emissive="#D2FF00"
-                emissiveIntensity={2.5}
-                roughness={0.1}
+                color="#1EE67A"
+                emissive="#1EE67A"
+                emissiveIntensity={2.6}
+                roughness={0.12}
               />
             </mesh>
           ))}
         </group>
 
-        <group ref={shroud3Ref} rotation={[Math.PI / 2.3, -0.3, 0]}>
+        {/* Outer Arcane Meridian Ring 03 */}
+        <group ref={ring3Ref} rotation={[Math.PI / 2.3, -0.3, 0]}>
           <mesh>
-            <torusGeometry args={[2.52, 0.007, 12, 128]} />
-            <meshBasicMaterial color="#A9C632" transparent opacity={0.42} />
+            <torusGeometry args={[2.54, 0.008, 12, 128]} />
+            <meshBasicMaterial color="#1EE67A" transparent opacity={0.38} />
           </mesh>
         </group>
 
+        {/* Rising Emerald & Bronze Embers */}
         <points>
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[positions, 3]} />
@@ -475,10 +490,10 @@ function ContinuousWorldScene({
             <bufferAttribute attach="attributes-aPhase" args={[phases, 1]} />
           </bufferGeometry>
           <shaderMaterial
-            ref={particleMatRef}
-            vertexShader={PARTICLE_VERTEX}
-            fragmentShader={PARTICLE_FRAGMENT}
-            uniforms={particleUniforms}
+            ref={emberMatRef}
+            vertexShader={EMBER_VERTEX}
+            fragmentShader={EMBER_FRAGMENT}
+            uniforms={emberUniforms}
             transparent
             depthWrite={false}
             blending={THREE.AdditiveBlending}
@@ -486,13 +501,13 @@ function ContinuousWorldScene({
         </points>
       </group>
 
-      {/* Footer 3D Topographic Wireframe Wave Horizon */}
+      {/* Footer Doomsday Arcane Rift Horizon Wave */}
       <mesh ref={waveMeshRef} rotation={[-Math.PI / 2.55, 0, 0]} position={[0, -3.4, -1.5]}>
         <planeGeometry args={[20, 11, 76, 44]} />
         <shaderMaterial
           ref={waveMatRef}
-          vertexShader={WAVE_VERTEX}
-          fragmentShader={WAVE_FRAGMENT}
+          vertexShader={RIFT_VERTEX}
+          fragmentShader={RIFT_FRAGMENT}
           uniforms={waveUniforms}
           wireframe
           transparent
@@ -537,7 +552,7 @@ export function ContinuousWorldCanvas() {
       );
     };
     const onPulse = () => {
-      pulseRef.current = 1.15;
+      pulseRef.current = 1.2;
     };
 
     onScroll();
@@ -561,10 +576,10 @@ export function ContinuousWorldCanvas() {
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         >
           <Suspense fallback={null}>
-            <ambientLight intensity={0.35} />
-            <directionalLight position={[5, 6, 5]} intensity={1.8} color="#f5f8f0" />
-            <directionalLight position={[-5, 1, -2]} intensity={2.5} color="#D2FF00" />
-            <pointLight position={[2, -3, 3]} intensity={1.4} color="#A9C632" distance={12} />
+            <ambientLight intensity={0.32} />
+            <directionalLight position={[5, 6, 5]} intensity={1.9} color="#eef5f0" />
+            <directionalLight position={[-5, 1, -2]} intensity={2.8} color="#1EE67A" />
+            <pointLight position={[2, -3, 3]} intensity={1.5} color="#C49347" distance={12} />
 
             <Environment resolution={256}>
               <Lightformer
@@ -573,15 +588,15 @@ export function ContinuousWorldCanvas() {
                 position={[0, 6, 3]}
                 rotation={[Math.PI / 2, 0, 0]}
                 scale={[10, 2.2, 1]}
-                color="#ffffff"
+                color="#e5ece8"
               />
               <Lightformer
                 form="rect"
-                intensity={3.6}
+                intensity={4.0}
                 position={[-6, 1.5, -1]}
                 rotation={[0, Math.PI / 2, 0]}
                 scale={[7, 1.8, 1]}
-                color="#D2FF00"
+                color="#1EE67A"
               />
               <Lightformer
                 form="ring"
@@ -589,11 +604,11 @@ export function ContinuousWorldCanvas() {
                 position={[5, -2, 3]}
                 rotation={[0, -Math.PI / 3, 0]}
                 scale={4.5}
-                color="#c8db9e"
+                color="#C49347"
               />
             </Environment>
 
-            <ContinuousWorldScene
+            <DoomsdayWorldScene
               scrollRef={scrollRef}
               pointerRef={pointerRef}
               pulseRef={pulseRef}

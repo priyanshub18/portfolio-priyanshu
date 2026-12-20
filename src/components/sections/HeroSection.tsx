@@ -45,8 +45,8 @@ export function HeroSection() {
           yPercent: 0,
           rotate: 0,
           opacity: 1,
-          duration: 1.05,
-          stagger: 0.11,
+          duration: 1.08,
+          stagger: 0.12,
           ease: "expo.out",
         }).to(
           ".hero-fade-in",
@@ -87,32 +87,34 @@ export function HeroSection() {
       ref={sectionRef}
       className="relative z-10 flex min-h-screen flex-col justify-between overflow-hidden pt-20 pb-8"
     >
-      {/* Clean 50/50 Split: Typography Left | Persistent 3D World Unobstructed on Right */}
+      {/* Clean 50/50 Split: Monumental Doomsday Title Left | Forged 3D Monolith Right */}
       <div className="mx-auto my-auto grid w-full max-w-[1400px] flex-1 grid-cols-1 items-center gap-6 px-6 py-8 md:px-10 lg:grid-cols-12">
-        {/* LEFT: High-Contrast Editorial Typography */}
         <div ref={contentRef} className="relative z-20 lg:col-span-6">
-          <div className="hero-fade-in mb-7 inline-flex items-center gap-2.5 border border-[#D2FF00]/50 bg-[#D2FF00]/12 px-4 py-1.5 font-mono text-xs font-semibold tracking-[0.18em] text-[#D2FF00] backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-[#D2FF00] animate-beacon" />
+          <div className="hero-fade-in mb-7 inline-flex items-center gap-2.5 border border-[#1EE67A]/45 bg-[#0A1E12]/80 px-4 py-1.5 font-mono text-xs font-semibold tracking-[0.18em] text-[#1EE67A] shadow-[0_0_24px_rgba(30,230,122,0.16)] backdrop-blur-md">
+            <span className="h-2 w-2 rotate-45 bg-[#1EE67A] animate-beacon" />
             <span>{PROFILE.badge}</span>
           </div>
 
-          <h1 className="text-hero-shadow font-display text-[clamp(3.8rem,8.4vw,7.8rem)] leading-[0.84] font-extrabold tracking-[-0.02em] text-white uppercase">
+          <h1 className="font-sovereign text-[clamp(3.1rem,6.8vw,6.2rem)] leading-[0.9] font-black tracking-[0.04em] uppercase">
             <span className="block overflow-hidden py-1">
-              <span className="hero-mask-line block">PRIYANSHU</span>
+              <span className="hero-mask-line text-forged-steel block">PRIYANSHU</span>
             </span>
             <span className="block overflow-hidden py-1">
-              <span className="hero-mask-line block text-[#D2FF00]">BHARDWAJ</span>
-            </span>
-            <span className="mt-2 block overflow-hidden py-1 text-[clamp(2rem,4.2vw,3.9rem)] leading-[1.02] font-normal normal-case">
-              <span className="hero-mask-line block">
-                <span className="font-editorial text-white">Backend</span>{" "}
-                <span className="font-editorial text-[#D2FF00]">&amp; AI Systems.</span>
-              </span>
+              <span className="hero-mask-line text-doom-emerald block">BHARDWAJ</span>
             </span>
           </h1>
 
-          <div className="hero-fade-in mt-7 flex items-start gap-4 border-l-2 border-[#D2FF00] pl-5">
-            <p className="max-w-lg text-base leading-relaxed font-medium text-[#E4E7E0] md:text-lg">
+          {/* Signature Doomsday Metal-Flanked Subtitle Bar */}
+          <div className="hero-fade-in mt-5 flex items-center gap-4">
+            <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#1EE67A]" />
+            <span className="font-sovereign text-sm font-bold tracking-[0.34em] text-[#DBD8CC] uppercase md:text-base">
+              BACKEND &amp; AI SYSTEMS
+            </span>
+            <span className="h-[1px] flex-1 max-w-[90px] bg-gradient-to-l from-transparent to-[#C49347]" />
+          </div>
+
+          <div className="hero-fade-in mt-7 flex items-start gap-4 border-l-2 border-[#1EE67A] pl-5">
+            <p className="max-w-lg text-base leading-relaxed font-medium text-[#D6DDD8] md:text-lg">
               {PROFILE.shortBio}
             </p>
           </div>
@@ -122,9 +124,9 @@ export function HeroSection() {
               <a
                 href="#experience"
                 data-cursor="EXPLORE"
-                className="btn-wipe group inline-flex items-center gap-3 bg-[#D2FF00] px-7 py-4 font-mono text-xs font-bold tracking-[0.18em] text-[#090A0B] uppercase transition-colors"
+                className="btn-wipe group inline-flex items-center gap-3 bg-[#1EE67A] px-7 py-4 font-mono text-xs font-bold tracking-[0.18em] text-[#040706] uppercase shadow-[0_0_28px_rgba(30,230,122,0.3)] transition-colors"
               >
-                <span>EXPLORE WORK</span>
+                <span>ENTER ARCHIVE</span>
                 <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:translate-y-1" />
               </a>
             </MagneticWrap>
@@ -134,30 +136,30 @@ export function HeroSection() {
                 href={PROFILE.resumeUrl}
                 target="_blank"
                 rel="noreferrer"
-                data-cursor="RESUME"
-                className="inline-flex items-center gap-2.5 border border-white/25 bg-[#090A0B]/80 px-7 py-4 font-mono text-xs font-semibold tracking-[0.18em] text-white uppercase backdrop-blur-md transition-all hover:border-[#D2FF00] hover:text-[#D2FF00]"
+                data-cursor="DOSSIER"
+                className="inline-flex items-center gap-2.5 border border-[#DBD8CC]/25 bg-[#08100C]/85 px-7 py-4 font-mono text-xs font-semibold tracking-[0.18em] text-[#F1F4F2] uppercase backdrop-blur-md transition-all hover:border-[#1EE67A] hover:text-[#1EE67A]"
               >
-                <FileText className="h-4 w-4 text-[#D2FF00]" />
+                <FileText className="h-4 w-4 text-[#C49347]" />
                 <span>RESUME PDF</span>
               </a>
             </MagneticWrap>
           </div>
         </div>
 
-        {/* RIGHT: Open Interactive Stage Framing the Persistent 3D Core */}
+        {/* RIGHT: Open Interactive Stage Framing the Persistent Forged Doom 3D Core */}
         <button
           type="button"
           onClick={triggerPulse}
-          aria-label="Pulse 3D sculpture"
-          data-cursor="PULSE 3D"
+          aria-label="Pulse 3D forged core"
+          data-cursor="IGNITE"
           className="relative z-10 h-[360px] w-full cursor-pointer bg-transparent focus:outline-none sm:h-[440px] lg:col-span-6 lg:h-[76vh]"
         />
       </div>
 
-      {/* Bottom Telemetry Line */}
-      <div className="hero-fade-in relative z-10 mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-4 border-t border-white/15 px-6 pt-5 font-mono text-xs tracking-[0.2em] text-[#C5CBC0] md:px-10">
+      {/* Bottom Sovereign Telemetry Strip */}
+      <div className="hero-fade-in relative z-10 mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-4 border-t border-white/12 px-6 pt-5 font-mono text-xs tracking-[0.2em] text-[#B5C0B9] md:px-10">
         <span>NIT JALANDHAR • B.TECH CSE (9.52 CGPA)</span>
-        <span className="font-semibold text-[#D2FF00]">GATE 2026 AIR 1129 • SCROLL ↓</span>
+        <span className="font-semibold text-[#1EE67A]">GATE 2026 AIR 1129 • SCROLL ↓</span>
       </div>
     </section>
   );

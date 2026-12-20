@@ -64,13 +64,13 @@ export function CustomCursor() {
     >
       <div
         ref={dotRef}
-        className="fixed top-0 left-0 -mt-1 -ml-1 h-2 w-2 rounded-full bg-[#D2FF00] will-change-transform"
+        className="fixed top-0 left-0 -mt-1 -ml-1 h-2 w-2 rotate-45 bg-[#1EE67A] shadow-[0_0_12px_#1EE67A] will-change-transform"
       />
       <div
         ref={ringRef}
-        className={`fixed top-0 left-0 flex items-center justify-center border border-[#D2FF00]/65 transition-[width,height,margin,background-color] duration-200 will-change-transform ${
+        className={`fixed top-0 left-0 flex items-center justify-center border border-[#1EE67A]/70 transition-[width,height,margin,background-color] duration-200 will-change-transform ${
           label
-            ? "-mt-4 -ml-12 h-8 w-24 bg-[#D2FF00] text-[#090A0B]"
+            ? "-mt-4 -ml-12 h-8 w-24 bg-[#1EE67A] text-[#040706] shadow-[0_0_20px_rgba(30,230,122,0.5)]"
             : "-mt-4 -ml-4 h-8 w-8 rounded-full bg-transparent"
         }`}
       >

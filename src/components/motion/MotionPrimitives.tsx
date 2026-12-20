@@ -72,19 +72,19 @@ export function VelocityMarquee({
     <div
       className={`relative z-20 overflow-hidden border-y py-3.5 select-none ${
         accent
-          ? "border-[#D2FF00] bg-[#D2FF00] text-[#090A0B]"
-          : "border-white/12 bg-[#111315] text-white"
+          ? "border-[#1EE67A]/60 bg-gradient-to-r from-[#0A2616] via-[#124024] to-[#0A2616] text-[#F1F4F2] shadow-[0_0_32px_rgba(30,230,122,0.16)]"
+          : "border-white/12 bg-[#0B120E] text-white"
       }`}
     >
       <div className="animate-marquee flex w-max items-center gap-10 whitespace-nowrap">
         {repeated.map((text, i) => (
           <div key={`${text}-${i}`} className="flex items-center gap-10">
-            <span className="font-display text-xl font-extrabold tracking-[0.06em] uppercase md:text-2xl">
+            <span className="font-sovereign text-lg font-extrabold tracking-[0.14em] uppercase md:text-xl">
               {text}
             </span>
             <span
               className={`h-2 w-2 rotate-45 ${
-                accent ? "bg-[#090A0B]" : "bg-[#D2FF00]"
+                accent ? "bg-[#1EE67A] shadow-[0_0_10px_#1EE67A]" : "bg-[#C49347]"
               }`}
             />
           </div>

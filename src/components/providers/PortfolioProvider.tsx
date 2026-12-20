@@ -50,9 +50,9 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-6 bottom-6 z-[90] flex items-center gap-2.5 border border-[#D2FF00]/50 bg-[#111315]/95 px-4 py-2.5 font-mono text-xs font-medium tracking-wider text-white shadow-2xl backdrop-blur-md"
+          className="fixed right-6 bottom-6 z-[90] flex items-center gap-2.5 border border-[#1EE67A]/50 bg-[#0B120E]/95 px-4 py-2.5 font-mono text-xs font-medium tracking-wider text-white shadow-2xl backdrop-blur-md"
         >
-          <span className="h-2 w-2 rounded-full bg-[#D2FF00] animate-beacon" />
+          <span className="h-2 w-2 rotate-45 bg-[#1EE67A] animate-beacon" />
           <span>{toast}</span>
         </div>
       )}

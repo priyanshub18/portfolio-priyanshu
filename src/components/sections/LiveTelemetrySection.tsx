@@ -10,10 +10,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 const LEVEL_COLORS = [
   "bg-white/[0.05] border-white/[0.04]",
-  "bg-[#D2FF00]/22 border-[#D2FF00]/20",
-  "bg-[#D2FF00]/48 border-[#D2FF00]/35",
-  "bg-[#D2FF00]/76 border-[#D2FF00]/60",
-  "bg-[#D2FF00] border-[#D2FF00] shadow-[0_0_10px_rgba(210,255,0,0.45)]",
+  "bg-[#1EE67A]/22 border-[#1EE67A]/20",
+  "bg-[#1EE67A]/48 border-[#1EE67A]/35",
+  "bg-[#1EE67A]/76 border-[#1EE67A]/60",
+  "bg-[#1EE67A] border-[#1EE67A] shadow-[0_0_10px_rgba(30,230,122,0.45)]",
 ];
 
 export function LiveTelemetrySection() {
@@ -76,26 +76,24 @@ export function LiveTelemetrySection() {
     <section
       id="telemetry"
       ref={sectionRef}
-      className="relative z-10 border-t border-white/12 bg-[#0A0C0B]/80 py-24 backdrop-blur-sm md:py-32"
+      className="relative z-10 border-t border-white/12 bg-[#060B08]/80 py-24 backdrop-blur-sm md:py-32"
     >
       <div className="mx-auto max-w-[1380px] px-6 md:px-10">
         {/* Header */}
         <div className="tele-reveal mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#D2FF00]">
+            <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#1EE67A]">
               LIVE ENGINEERING PULSE // AUTO-SYNCED
             </p>
-            <h2 className="mt-3 font-display text-5xl leading-[0.88] font-extrabold text-white uppercase md:text-7xl">
-              CODE{" "}
-              <span className="font-editorial font-normal text-[#D2FF00] lowercase">
-                activity
-              </span>{" "}
-              IN REAL TIME.
+            <h2 className="mt-3 font-sovereign text-4xl leading-[0.95] font-black tracking-[0.03em] uppercase md:text-6xl">
+              <span className="text-forged-steel">CODE</span>{" "}
+              <span className="text-doom-emerald">ACTIVITY</span>{" "}
+              <span className="text-forged-steel">IN REAL TIME.</span>
             </h2>
           </div>
 
           <div className="flex items-center gap-2.5 font-mono text-xs tracking-[0.18em] text-[#C5CBC0]">
-            <span className="h-2 w-2 rounded-full bg-[#D2FF00] animate-beacon" />
+            <span className="h-2 w-2 rounded-full bg-[#1EE67A] animate-beacon" />
             <span>
               {data?.source === "live"
                 ? "LIVE API FEED • @PRIYANSHUB18"
@@ -107,10 +105,10 @@ export function LiveTelemetrySection() {
         {/* Main Telemetry Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* LEFT: GitHub Contribution Heatmap + Recent Repos */}
-          <div className="tele-reveal flex flex-col justify-between border border-white/15 bg-[#111316]/90 p-6 backdrop-blur-md md:p-7 lg:col-span-8">
+          <div className="tele-reveal flex flex-col justify-between border border-white/15 bg-[#0A120E]/90 p-6 backdrop-blur-md md:p-7 lg:col-span-8">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <div className="flex items-center gap-2.5 font-mono text-xs font-semibold text-[#D2FF00]">
+                <div className="flex items-center gap-2.5 font-mono text-xs font-semibold text-[#1EE67A]">
                   <GitCommitHorizontal className="h-4 w-4" />
                   <span>GITHUB CONTRIBUTIONS // LAST 28 WEEKS</span>
                 </div>
@@ -118,12 +116,12 @@ export function LiveTelemetrySection() {
                 <div className="font-mono text-xs text-white">
                   {hoveredDay ? (
                     <span>
-                      <span className="font-bold text-[#D2FF00]">{hoveredDay.count} commits</span>{" "}
+                      <span className="font-bold text-[#1EE67A]">{hoveredDay.count} commits</span>{" "}
                       on {hoveredDay.date}
                     </span>
                   ) : (
                     <span>
-                      <span className="font-bold text-[#D2FF00]">
+                      <span className="font-bold text-[#1EE67A]">
                         {data ? data.github.totalContributions : "—"}
                       </span>{" "}
                       contributions / yr •{" "}
@@ -188,7 +186,7 @@ export function LiveTelemetrySection() {
                   href="https://github.com/priyanshub18"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[#D2FF00] hover:underline"
+                  className="inline-flex items-center gap-1 text-[#1EE67A] hover:underline"
                 >
                   <span>@PRIYANSHUB18</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -201,13 +199,13 @@ export function LiveTelemetrySection() {
                     href={repo.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex flex-col justify-between border border-white/10 bg-[#090A0B] p-3.5 transition-colors hover:border-[#D2FF00]/60"
+                    className="group flex flex-col justify-between border border-white/10 bg-[#040706] p-3.5 transition-colors hover:border-[#1EE67A]/60"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate font-mono text-xs font-bold text-white group-hover:text-[#D2FF00]">
+                      <span className="truncate font-mono text-xs font-bold text-white group-hover:text-[#1EE67A]">
                         {repo.name}
                       </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] text-[#D2FF00]">
+                      <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] text-[#1EE67A]">
                         <Star className="h-3 w-3" />
                         {repo.stars}
                       </span>
@@ -225,10 +223,10 @@ export function LiveTelemetrySection() {
           </div>
 
           {/* RIGHT: Live LeetCode Algorithmic Telemetry */}
-          <div className="tele-reveal flex flex-col justify-between border border-white/15 bg-[#111316]/90 p-6 backdrop-blur-md md:p-7 lg:col-span-4">
+          <div className="tele-reveal flex flex-col justify-between border border-white/15 bg-[#0A120E]/90 p-6 backdrop-blur-md md:p-7 lg:col-span-4">
             <div>
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#D2FF00]">
+                <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#1EE67A]">
                   <Code2 className="h-4 w-4" />
                   <span>LEETCODE TELEMETRY</span>
                 </div>
@@ -236,7 +234,7 @@ export function LiveTelemetrySection() {
                   href="https://leetcode.com/u/priyanshub18/"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono text-[11px] text-[#C5CBC0] transition-colors hover:text-[#D2FF00]"
+                  className="font-mono text-[11px] text-[#C5CBC0] transition-colors hover:text-[#1EE67A]"
                 >
                   PROFILE ↗
                 </a>
@@ -247,7 +245,7 @@ export function LiveTelemetrySection() {
                   <div className="font-mono text-[10px] tracking-[0.2em] text-[#989E95]">
                     PROBLEMS SOLVED
                   </div>
-                  <div className="mt-1 font-display text-6xl leading-none font-extrabold text-[#D2FF00]">
+                  <div className="mt-1 font-display text-6xl leading-none font-extrabold text-[#1EE67A]">
                     {data ? data.leetcode.totalSolved : "—"}
                   </div>
                 </div>
@@ -267,12 +265,12 @@ export function LiveTelemetrySection() {
                   {
                     label: "EASY",
                     count: data?.leetcode.easy ?? 0,
-                    barClass: "bg-[#A9C632]",
+                    barClass: "bg-[#C49347]",
                   },
                   {
                     label: "MEDIUM",
                     count: data?.leetcode.medium ?? 0,
-                    barClass: "bg-[#D2FF00]",
+                    barClass: "bg-[#1EE67A]",
                   },
                   {
                     label: "HARD",
@@ -301,7 +299,7 @@ export function LiveTelemetrySection() {
 
             <div className="mt-8 border-t border-white/10 pt-4 font-mono text-[11px] leading-relaxed text-[#C5CBC0]">
               Competitive programming foundation backed by{" "}
-              <span className="font-bold text-[#D2FF00]">GATE 2026 AIR 1129</span> (top 0.6%) &amp;{" "}
+              <span className="font-bold text-[#1EE67A]">GATE 2026 AIR 1129</span> (top 0.6%) &amp;{" "}
               <span className="font-bold text-white">1st Place CodeStorm</span>.
             </div>
           </div>

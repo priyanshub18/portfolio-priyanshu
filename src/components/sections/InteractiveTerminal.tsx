@@ -183,15 +183,13 @@ export function InteractiveTerminal() {
       <div className="mx-auto max-w-[1380px] px-6 md:px-10">
         <div className="term-reveal mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#D2FF00]">
+            <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#1EE67A]">
               05 // INTERACTIVE DEV CONSOLE
             </p>
-            <h2 className="mt-3 font-display text-5xl leading-[0.88] font-extrabold text-white uppercase md:text-6xl">
-              QUERY THE{" "}
-              <span className="font-editorial font-normal text-[#D2FF00] lowercase">
-                profile
-              </span>{" "}
-              DIRECTLY.
+            <h2 className="mt-3 font-sovereign text-4xl leading-[0.95] font-black tracking-[0.03em] uppercase md:text-5xl">
+              <span className="text-forged-steel">QUERY THE</span>{" "}
+              <span className="text-doom-emerald">DOSSIER</span>{" "}
+              <span className="text-forged-steel">DIRECTLY.</span>
             </h2>
           </div>
 
@@ -201,7 +199,7 @@ export function InteractiveTerminal() {
                 key={cmd}
                 type="button"
                 onClick={() => runCommand(cmd)}
-                className="border border-white/15 bg-[#111316] px-3 py-1.5 font-mono text-xs font-medium text-[#D2FF00] transition-all hover:-translate-y-0.5 hover:border-[#D2FF00] hover:bg-[#D2FF00] hover:text-[#090A0B]"
+                className="border border-white/15 bg-[#0A120E] px-3 py-1.5 font-mono text-xs font-medium text-[#1EE67A] transition-all hover:-translate-y-0.5 hover:border-[#1EE67A] hover:bg-[#1EE67A] hover:text-[#040706]"
               >
                 {`$ ${cmd}`}
               </button>
@@ -210,22 +208,22 @@ export function InteractiveTerminal() {
         </div>
 
         {/* Terminal Window */}
-        <div className="term-reveal overflow-hidden border border-white/15 bg-[#0C0E0F] shadow-2xl">
+        <div className="term-reveal overflow-hidden border border-white/15 bg-[#070C09] shadow-2xl">
           {/* Window Chrome */}
           <div className="flex items-center justify-between border-b border-white/12 bg-[#131618] px-5 py-3">
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#D2FF00]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#1EE67A]" />
               <span className="ml-3 inline-flex items-center gap-2 font-mono text-xs text-[#C5CBC0]">
-                <TerminalIcon className="h-3.5 w-3.5 text-[#D2FF00]" />
+                <TerminalIcon className="h-3.5 w-3.5 text-[#1EE67A]" />
                 <span>priyanshu@nitj — zsh</span>
               </span>
             </div>
             <button
               type="button"
               onClick={() => runCommand("clear")}
-              className="font-mono text-[10px] tracking-[0.18em] text-[#989E95] transition-colors hover:text-[#D2FF00]"
+              className="font-mono text-[10px] tracking-[0.18em] text-[#989E95] transition-colors hover:text-[#1EE67A]"
             >
               CLEAR
             </button>
@@ -240,7 +238,7 @@ export function InteractiveTerminal() {
             {history.map((entry) => (
               <div key={entry.id}>
                 <div className="flex items-center gap-2 text-white">
-                  <span className="font-bold text-[#D2FF00]">priyanshu@nitj:~$</span>
+                  <span className="font-bold text-[#1EE67A]">priyanshu@nitj:~$</span>
                   <span>{entry.command}</span>
                 </div>
                 <div className="mt-2 space-y-1 pl-4">
@@ -249,7 +247,7 @@ export function InteractiveTerminal() {
                       key={i}
                       className={
                         entry.accent && i === 0
-                          ? "font-semibold text-[#D2FF00]"
+                          ? "font-semibold text-[#1EE67A]"
                           : "text-[#D8DDD4]"
                       }
                     >
@@ -268,7 +266,7 @@ export function InteractiveTerminal() {
               }}
               className="flex items-center gap-2 pt-1"
             >
-              <span className="shrink-0 font-bold text-[#D2FF00]">priyanshu@nitj:~$</span>
+              <span className="shrink-0 font-bold text-[#1EE67A]">priyanshu@nitj:~$</span>
               <input
                 type="text"
                 value={input}

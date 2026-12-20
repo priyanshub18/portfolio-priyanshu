@@ -43,19 +43,19 @@ function InterviewlyLiveVisual() {
   const card = INTERVIEWLY_CARDS[cardIdx];
 
   return (
-    <div className="relative overflow-hidden border border-white/12 bg-[#090A0B] p-5">
+    <div className="relative overflow-hidden border border-white/12 bg-[#040706] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 font-mono text-[10px] tracking-[0.18em]">
-        <div className="flex items-center gap-2 text-[#D2FF00]">
+        <div className="flex items-center gap-2 text-[#1EE67A]">
           <Video className="h-3.5 w-3.5" />
           <span>WEBRTC ROOM // LIVE SESSION</span>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#D2FF00] animate-beacon" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#1EE67A] animate-beacon" />
         </div>
         <span className="text-[#989E95]">CONVEX REAL-TIME SYNC</span>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12">
         {/* Live Voice Waveform Bars */}
-        <div className="flex flex-col justify-between border border-white/10 bg-[#111415] p-4 sm:col-span-5">
+        <div className="flex flex-col justify-between border border-white/10 bg-[#0A120E] p-4 sm:col-span-5">
           <div className="font-mono text-[10px] tracking-[0.16em] text-[#989E95]">
             AUDIO SIGNAL // P2P
           </div>
@@ -63,7 +63,7 @@ function InterviewlyLiveVisual() {
             {[42, 78, 55, 92, 64, 88, 48, 96, 70, 52, 84, 60].map((h, i) => (
               <span
                 key={i}
-                className="w-full bg-[#D2FF00] transition-all duration-300"
+                className="w-full bg-[#1EE67A] transition-all duration-300"
                 style={{
                   height: `${h}%`,
                   opacity: 0.45 + (i % 3) * 0.22,
@@ -72,13 +72,13 @@ function InterviewlyLiveVisual() {
               />
             ))}
           </div>
-          <div className="font-mono text-[10px] text-[#D2FF00]">10+ LIVE INTERVIEWS HOSTED</div>
+          <div className="font-mono text-[10px] text-[#1EE67A]">10+ LIVE INTERVIEWS HOSTED</div>
         </div>
 
         {/* Interactive Gemini AI Flashcard */}
-        <div className="flex flex-col justify-between border border-[#D2FF00]/35 bg-[#151A11] p-4 sm:col-span-7">
+        <div className="flex flex-col justify-between border border-[#1EE67A]/35 bg-[#0C1D14] p-4 sm:col-span-7">
           <div className="flex items-center justify-between font-mono text-[10px]">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#D2FF00]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#1EE67A]">
               <Sparkles className="h-3 w-3" />
               <span>{card.topic}</span>
             </span>
@@ -88,7 +88,7 @@ function InterviewlyLiveVisual() {
           <button
             type="button"
             onClick={() => setCardIdx((i) => (i + 1) % INTERVIEWLY_CARDS.length)}
-            className="inline-flex w-fit items-center gap-2 border border-[#D2FF00]/50 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#D2FF00] transition-colors hover:bg-[#D2FF00] hover:text-[#090A0B]"
+            className="inline-flex w-fit items-center gap-2 border border-[#1EE67A]/50 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#1EE67A] transition-colors hover:bg-[#1EE67A] hover:text-[#040706]"
           >
             <RefreshCw className="h-3 w-3" />
             <span>NEXT AI CARD</span>
@@ -103,18 +103,18 @@ function VibeRoomLiveVisual() {
   const [playing, setPlaying] = useState(true);
 
   return (
-    <div className="relative overflow-hidden border border-white/12 bg-[#090A0B] p-5">
+    <div className="relative overflow-hidden border border-white/12 bg-[#040706] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 font-mono text-[10px] tracking-[0.18em]">
-        <div className="flex items-center gap-2 text-[#D2FF00]">
+        <div className="flex items-center gap-2 text-[#1EE67A]">
           <Radio className="h-3.5 w-3.5" />
           <span>SOCKET.IO STREAM // ROOM #14</span>
           <span
-            className={`h-1.5 w-1.5 rounded-full bg-[#D2FF00] ${
+            className={`h-1.5 w-1.5 rounded-full bg-[#1EE67A] ${
               playing ? "animate-beacon" : "opacity-30"
             }`}
           />
         </div>
-        <span className="text-[#D2FF00]">DRIFT &lt; 80MS • 20+ ROOMS</span>
+        <span className="text-[#1EE67A]">DRIFT &lt; 80MS • 20+ ROOMS</span>
       </div>
 
       {/* Interactive 24-Band Synced Spectrum Equalizer */}
@@ -125,7 +125,7 @@ function VibeRoomLiveVisual() {
         ].map((height, i) => (
           <div
             key={i}
-            className="flex-1 bg-gradient-to-t from-[#5A6E10] via-[#A9C632] to-[#D2FF00] transition-all duration-300"
+            className="flex-1 bg-gradient-to-t from-[#0C4A27] via-[#C49347] to-[#1EE67A] transition-all duration-300"
             style={{
               height: playing ? `${height}%` : "16%",
               animation: playing
@@ -138,12 +138,12 @@ function VibeRoomLiveVisual() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
         <div className="font-mono text-xs text-[#E2E6DE]">
-          <span className="text-[#D2FF00]">SYNCED PLAYBACK</span> • ALL LISTENERS LOCKED
+          <span className="text-[#1EE67A]">SYNCED PLAYBACK</span> • ALL LISTENERS LOCKED
         </div>
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
-          className="inline-flex items-center gap-2 border border-[#D2FF00]/50 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#D2FF00] transition-colors hover:bg-[#D2FF00] hover:text-[#090A0B]"
+          className="inline-flex items-center gap-2 border border-[#1EE67A]/50 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#1EE67A] transition-colors hover:bg-[#1EE67A] hover:text-[#040706]"
         >
           {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
           <span>{playing ? "PAUSE SYNC" : "RESUME SYNC"}</span>
@@ -247,15 +247,13 @@ export function ProjectsTrack() {
         {/* Header */}
         <div className="proj-reveal mb-14 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#D2FF00]">
-              02 // SELECTED BUILDS
+            <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#1EE67A]">
+              02 // FORGED BUILDS
             </p>
-            <h2 className="mt-3 font-display text-5xl leading-[0.88] font-extrabold tracking-[-0.02em] text-white uppercase md:text-7xl">
-              SHIPPED{" "}
-              <span className="font-editorial font-normal text-[#D2FF00] lowercase">
-                end-to-end
-              </span>{" "}
-              LIVE.
+            <h2 className="mt-3 font-sovereign text-4xl leading-[0.95] font-black tracking-[0.03em] uppercase md:text-6xl">
+              <span className="text-forged-steel">SHIPPED</span>{" "}
+              <span className="text-doom-emerald">END-TO-END</span>{" "}
+              <span className="text-forged-steel">LIVE.</span>
             </h2>
           </div>
 
@@ -263,10 +261,10 @@ export function ProjectsTrack() {
             href="https://github.com/priyanshub18"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] text-white transition-colors hover:text-[#D2FF00]"
+            className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] text-white transition-colors hover:text-[#1EE67A]"
           >
             <span>ALL REPOS ON GITHUB</span>
-            <ArrowUpRight className="h-4 w-4 text-[#D2FF00]" />
+            <ArrowUpRight className="h-4 w-4 text-[#1EE67A]" />
           </a>
         </div>
 
@@ -276,32 +274,32 @@ export function ProjectsTrack() {
           <div
             ref={stageRef}
             onMouseMove={handleMouseMove}
-            className="proj-reveal group relative flex flex-col justify-between overflow-hidden border border-white/15 bg-[#111415]/95 p-7 backdrop-blur-md md:p-9 lg:col-span-7"
+            className="proj-reveal armor-panel group relative flex flex-col justify-between overflow-hidden border border-[#1EE67A]/25 p-7 backdrop-blur-md md:p-9 lg:col-span-7"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               style={{
                 background:
-                  "radial-gradient(480px circle at var(--mx, 50%) var(--my, 30%), rgba(210, 255, 0, 0.11), transparent 65%)",
+                  "radial-gradient(480px circle at var(--mx, 50%) var(--my, 30%), rgba(30, 230, 122, 0.11), transparent 65%)",
               }}
             />
-            <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-[#D2FF00] via-[#D2FF00]/60 to-transparent" />
+            <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-[#1EE67A] via-[#1EE67A]/60 to-transparent" />
 
             <div className="relative z-10">
               {/* Stage Header */}
               <div className="proj-stage-anim flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-5">
                 <div>
-                  <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#D2FF00]">
+                  <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#1EE67A]">
                     {`${active.index} // ${active.category}`}
                   </span>
                   <h3 className="mt-2 font-display text-5xl leading-[0.88] font-extrabold text-white uppercase md:text-6xl">
                     {active.title}
                   </h3>
-                  <p className="mt-1 font-editorial text-2xl text-[#D2FF00]">{active.subtitle}</p>
+                  <p className="mt-1 font-editorial text-2xl text-[#1EE67A]">{active.subtitle}</p>
                 </div>
 
-                <span className="border border-white/15 bg-[#090A0B] px-3 py-1 font-mono text-xs text-[#C5CBC0]">
+                <span className="border border-white/15 bg-[#040706] px-3 py-1 font-mono text-xs text-[#C5CBC0]">
                   {active.year}
                 </span>
               </div>
@@ -320,12 +318,12 @@ export function ProjectsTrack() {
                 {active.metrics.map((m) => (
                   <div
                     key={m.label}
-                    className="border border-white/12 bg-[#090A0B] p-3.5 transition-colors hover:border-[#D2FF00]/60"
+                    className="border border-white/12 bg-[#040706] p-3.5 transition-colors hover:border-[#1EE67A]/60"
                   >
                     <div className="font-mono text-[9px] tracking-[0.16em] text-[#989E95]">
                       {m.label}
                     </div>
-                    <div className="mt-1.5 font-display text-2xl font-extrabold text-[#D2FF00]">
+                    <div className="mt-1.5 font-display text-2xl font-extrabold text-[#1EE67A]">
                       {m.value}
                     </div>
                   </div>
@@ -339,7 +337,7 @@ export function ProjectsTrack() {
                     key={b}
                     className="flex items-start gap-3 text-sm leading-relaxed text-[#EBEEE6] md:text-[15px]"
                   >
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#D2FF00]" />
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#1EE67A]" />
                     <span>{b}</span>
                   </li>
                 ))}
@@ -352,7 +350,7 @@ export function ProjectsTrack() {
                 {active.stack.map((tech) => (
                   <span
                     key={tech}
-                    className="border border-white/15 bg-[#090A0B] px-2.5 py-1 font-mono text-[11px] font-medium text-white"
+                    className="border border-white/15 bg-[#040706] px-2.5 py-1 font-mono text-[11px] font-medium text-white"
                   >
                     {tech}
                   </span>
@@ -366,7 +364,7 @@ export function ProjectsTrack() {
                     target="_blank"
                     rel="noreferrer"
                     data-cursor="LAUNCH"
-                    className="btn-wipe inline-flex items-center gap-2 bg-[#D2FF00] px-5 py-3.5 font-mono text-xs font-bold tracking-[0.15em] text-[#090A0B] uppercase"
+                    className="btn-wipe inline-flex items-center gap-2 bg-[#1EE67A] px-5 py-3.5 font-mono text-xs font-bold tracking-[0.15em] text-[#040706] uppercase"
                   >
                     <span>LIVE APP</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -379,7 +377,7 @@ export function ProjectsTrack() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={`${active.title} GitHub`}
-                    className="flex h-[44px] w-[44px] items-center justify-center border border-white/20 text-white transition-colors hover:border-[#D2FF00] hover:text-[#D2FF00]"
+                    className="flex h-[44px] w-[44px] items-center justify-center border border-white/20 text-white transition-colors hover:border-[#1EE67A] hover:text-[#1EE67A]"
                   >
                     <GitBranch className="h-4 w-4" />
                   </a>
@@ -387,10 +385,10 @@ export function ProjectsTrack() {
 
                 <TransitionLink
                   href={`/projects/${active.slug}`}
-                  className="inline-flex items-center gap-1.5 border border-white/20 px-4 py-3.5 font-mono text-xs font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:border-[#D2FF00] hover:text-[#D2FF00]"
+                  className="inline-flex items-center gap-1.5 border border-white/20 px-4 py-3.5 font-mono text-xs font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:border-[#1EE67A] hover:text-[#1EE67A]"
                 >
                   <span>DETAILS</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#D2FF00]" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#1EE67A]" />
                 </TransitionLink>
               </div>
             </div>
@@ -410,13 +408,13 @@ export function ProjectsTrack() {
                     data-cursor="SWITCH"
                     className={`proj-reveal group relative flex flex-col justify-between overflow-hidden border p-7 text-left transition-all duration-300 ${
                       isSelected
-                        ? "lime-glow border-[#D2FF00] bg-[#161B12] -translate-x-1"
-                        : "border-white/12 bg-[#111315]/90 hover:-translate-x-1.5 hover:border-white/35 hover:bg-[#16191C]"
+                        ? "doom-glow border-[#1EE67A] bg-[#0D1E15] -translate-x-1"
+                        : "border-white/12 bg-[#0A120E]/90 hover:-translate-x-1.5 hover:border-white/35 hover:bg-[#16191C]"
                     }`}
                   >
                     <span
                       className={`absolute top-0 right-0 bottom-0 w-1.5 transition-all duration-300 ${
-                        isSelected ? "bg-[#D2FF00]" : "bg-transparent group-hover:bg-[#D2FF00]/45"
+                        isSelected ? "bg-[#1EE67A]" : "bg-transparent group-hover:bg-[#1EE67A]/45"
                       }`}
                     />
 
@@ -424,8 +422,8 @@ export function ProjectsTrack() {
                       <span
                         className={`px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.16em] ${
                           isSelected
-                            ? "bg-[#D2FF00] text-[#090A0B]"
-                            : "border border-white/15 bg-[#090A0B] text-[#C5CBC0]"
+                            ? "bg-[#1EE67A] text-[#040706]"
+                            : "border border-white/15 bg-[#040706] text-[#C5CBC0]"
                         }`}
                       >
                         {`${project.index} // ${project.category}`}
@@ -437,7 +435,7 @@ export function ProjectsTrack() {
                       <h3 className="font-display text-4xl leading-none font-extrabold text-white uppercase">
                         {project.title}
                       </h3>
-                      <p className="mt-1.5 font-editorial text-xl text-[#D2FF00]">
+                      <p className="mt-1.5 font-editorial text-xl text-[#1EE67A]">
                         {project.subtitle}
                       </p>
                       <p className="mt-3 text-sm leading-relaxed text-[#D4D8D0]">
@@ -446,7 +444,7 @@ export function ProjectsTrack() {
                     </div>
 
                     <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 font-mono text-[11px]">
-                      <span className="font-semibold text-[#D2FF00]">{project.accentNote}</span>
+                      <span className="font-semibold text-[#1EE67A]">{project.accentNote}</span>
                       <span className="text-white/70">
                         {isSelected ? "ACTIVE STAGE ●" : "CLICK TO PREVIEW →"}
                       </span>
@@ -462,17 +460,17 @@ export function ProjectsTrack() {
               target="_blank"
               rel="noreferrer"
               data-cursor="GITHUB"
-              className="proj-reveal group flex items-center justify-between border border-white/15 bg-[#111315]/90 p-6 transition-all hover:border-[#D2FF00] hover:bg-[#161B12]"
+              className="proj-reveal group flex items-center justify-between border border-white/15 bg-[#0A120E]/90 p-6 transition-all hover:border-[#1EE67A] hover:bg-[#0D1E15]"
             >
               <div>
-                <div className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#D2FF00]">
+                <div className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#1EE67A]">
                   OPEN SOURCE &amp; EXPERIMENTS
                 </div>
                 <div className="mt-1 font-display text-2xl font-extrabold text-white uppercase">
                   EXPLORE GITHUB.COM/PRIYANSHUB18
                 </div>
               </div>
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#D2FF00] text-[#090A0B] transition-transform group-hover:translate-x-1">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#1EE67A] text-[#040706] transition-transform group-hover:translate-x-1">
                 <ArrowUpRight className="h-5 w-5" />
               </div>
             </a>

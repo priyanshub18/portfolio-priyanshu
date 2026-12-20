@@ -1,45 +1,43 @@
 @import "tailwindcss";
 
 :root {
-  --bg-obsidian: #090a0b;
-  --bg-carbon: #121416;
-  --bg-elevated: #181b1e;
-  --bg-paddock: #131810;
-  --accent-lime: #d2ff00;
-  --accent-moss: #b2d428;
-  --text-primary: #ffffff;
-  --text-secondary: #d4d8d0;
-  --text-muted: #989e95;
-  --border-hairline: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.22);
-  --border-lime: rgba(210, 255, 0, 0.45);
+  --bg-void: #040706;
+  --bg-armor: #0b120e;
+  --bg-elevated: #101914;
+  --bg-cloak: #091d12;
+  --accent-emerald: #1ee67a;
+  --accent-cloak: #149952;
+  --accent-bronze: #c49347;
+  --text-titanium: #f1f4f2;
+  --text-steel: #cbd2cd;
+  --text-muted: #849189;
+  --border-steel: rgba(219, 216, 204, 0.14);
+  --border-emerald: rgba(30, 230, 122, 0.45);
 }
 
 @theme inline {
-  --color-obsidian: var(--bg-obsidian);
-  --color-carbon: var(--bg-carbon);
+  --color-obsidian: var(--bg-void);
+  --color-carbon: var(--bg-armor);
   --color-elevated: var(--bg-elevated);
-  --color-paddock: var(--bg-paddock);
-  --color-lime-signal: var(--accent-lime);
-  --color-lime-moss: var(--accent-moss);
-  --color-chalk: var(--text-primary);
-  --color-muted: var(--text-muted);
+  --color-emerald-doom: var(--accent-emerald);
+  --color-bronze-latveria: var(--accent-bronze);
+  --font-sovereign: var(--font-cinzel), Georgia, serif;
   --font-display: var(--font-barlow-condensed), system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-serif: var(--font-cinzel), Georgia, serif;
   --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 html {
-  background-color: var(--bg-obsidian);
-  color: var(--text-primary);
+  background-color: var(--bg-void);
+  color: var(--text-titanium);
   color-scheme: dark;
   scroll-behavior: auto;
 }
 
 body {
-  background-color: var(--bg-obsidian);
-  color: var(--text-primary);
+  background-color: var(--bg-void);
+  color: var(--text-titanium);
   font-family: var(--font-plus-jakarta), system-ui, sans-serif;
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
@@ -47,8 +45,8 @@ body {
 }
 
 ::selection {
-  background-color: #d2ff00;
-  color: #090a0b;
+  background-color: #1ee67a;
+  color: #040706;
 }
 
 ::-webkit-scrollbar {
@@ -57,56 +55,92 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #090a0b;
+  background: #040706;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(210, 255, 0, 0.4);
+  background: rgba(30, 230, 122, 0.42);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d2ff00;
+  background: #1ee67a;
+}
+
+/* Brushed forged titanium metallic headline fill (Avengers: Doomsday style) */
+.text-forged-steel {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #dfe5e1 38%,
+    #8f9b94 72%,
+    #d2dad5 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.85));
+}
+
+.text-doom-emerald {
+  background: linear-gradient(
+    180deg,
+    #9effc8 0%,
+    #1ee67a 48%,
+    #0e8544 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 26px rgba(30, 230, 122, 0.36));
+}
+
+.font-sovereign {
+  font-family: var(--font-cinzel), Georgia, serif;
+}
+
+.font-editorial {
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.text-hero-shadow {
+  text-shadow: 0 10px 38px rgba(0, 0, 0, 0.88);
+}
+
+.text-stroke-subtle {
+  -webkit-text-stroke: 1px rgba(30, 230, 122, 0.16);
+  color: transparent;
 }
 
 .bg-telemetry-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(30, 230, 122, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 230, 122, 0.05) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
 .grain-overlay {
   pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-image: radial-gradient(rgba(219, 216, 204, 0.032) 1px, transparent 0);
   background-size: 3px 3px;
 }
 
-.font-editorial {
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-/* Punchy hero text readability glow over 3D */
-.text-hero-shadow {
-  text-shadow: 0 8px 36px rgba(0, 0, 0, 0.78);
-}
-
-/* Hollow motorsport outline ghost text */
-.text-stroke-subtle {
-  -webkit-text-stroke: 1px rgba(210, 255, 0, 0.16);
-  color: transparent;
-}
-
-.lime-glow {
+/* Emerald fissure armor glow */
+.doom-glow {
   box-shadow:
-    0 0 0 1px rgba(210, 255, 0, 0.35),
-    0 0 42px -8px rgba(210, 255, 0, 0.35);
+    0 0 0 1px rgba(30, 230, 122, 0.42),
+    0 0 46px -8px rgba(30, 230, 122, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* Animated packet pulse along SVG paths */
+/* Armored metallic sheen surface */
+.armor-panel {
+  background: linear-gradient(155deg, rgba(16, 27, 21, 0.94) 0%, rgba(7, 11, 9, 0.96) 100%);
+  box-shadow: inset 0 1px 0 rgba(219, 216, 204, 0.08);
+}
+
 @keyframes dash-flow {
   to {
     stroke-dashoffset: -32;
@@ -146,7 +180,7 @@ body {
   animation: marquee-scroll 26s linear infinite;
 }
 
-/* Button diagonal wipe fill */
+/* Button diagonal forged titanium wipe fill */
 .btn-wipe {
   position: relative;
   overflow: hidden;
@@ -158,7 +192,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #ffffff;
+  background: #e6ece8;
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.38s cubic-bezier(0.76, 0, 0.24, 1);

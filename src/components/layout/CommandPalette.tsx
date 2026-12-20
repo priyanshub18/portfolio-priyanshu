@@ -154,15 +154,15 @@ function CommandPaletteDialog() {
   const renderIcon = (type: CommandItem["icon"]) => {
     switch (type) {
       case "project":
-        return <Code2 className="h-4 w-4 text-[#D2FF00]" />;
+        return <Code2 className="h-4 w-4 text-[#1EE67A]" />;
       case "exp":
-        return <Briefcase className="h-4 w-4 text-[#A9C632]" />;
+        return <Briefcase className="h-4 w-4 text-[#C49347]" />;
       case "resume":
-        return <FileText className="h-4 w-4 text-[#D2FF00]" />;
+        return <FileText className="h-4 w-4 text-[#1EE67A]" />;
       case "action":
-        return <Zap className="h-4 w-4 text-[#D2FF00]" />;
+        return <Zap className="h-4 w-4 text-[#1EE67A]" />;
       default:
-        return <Layers className="h-4 w-4 text-[#8E928C]" />;
+        return <Layers className="h-4 w-4 text-[#849189]" />;
     }
   };
 
@@ -175,12 +175,12 @@ function CommandPaletteDialog() {
       onClick={() => setCmdOpen(false)}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden border border-[#D2FF00]/35 bg-[#111315] shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden border border-[#1EE67A]/40 bg-[#080E0B] shadow-[0_0_60px_rgba(30,230,122,0.18)]"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
-          <Search className="h-4 w-4 text-[#D2FF00]" />
+          <Search className="h-4 w-4 text-[#1EE67A]" />
           <input
             ref={inputRef}
             type="text"
@@ -212,7 +212,7 @@ function CommandPaletteDialog() {
                   onMouseEnter={() => setSelectedIdx(idx)}
                   onClick={item.run}
                   className={`flex w-full items-center justify-between gap-4 px-3.5 py-3 text-left transition-colors ${
-                    active ? "bg-[#D2FF00]/14 text-[#F3F4F0]" : "text-[#B9BDB5]"
+                    active ? "bg-[#1EE67A]/14 text-white" : "text-[#CBD2CD]"
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
@@ -224,7 +224,7 @@ function CommandPaletteDialog() {
                       </div>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2 font-mono text-[10px] text-[#D2FF00]">
+                  <div className="flex shrink-0 items-center gap-2 font-mono text-[10px] text-[#1EE67A]">
                     <span>{item.hint}</span>
                     {item.id === "act-email" ? (
                       <Copy className="h-3.5 w-3.5" />
@@ -238,9 +238,9 @@ function CommandPaletteDialog() {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/10 bg-[#0C0D0E] px-4 py-2.5 font-mono text-[10px] tracking-[0.16em] text-[#7F847C]">
+        <div className="flex items-center justify-between border-t border-white/10 bg-[#040706] px-4 py-2.5 font-mono text-[10px] tracking-[0.16em] text-[#849189]">
           <span>↑↓ NAVIGATE • ↵ OPEN</span>
-          <span className="text-[#D2FF00]">PRIYANSHU BHARDWAJ</span>
+          <span className="text-[#1EE67A]">DOOMSDAY // COMMAND</span>
         </div>
       </div>
     </div>

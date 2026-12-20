@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import {
   Barlow_Condensed,
-  Instrument_Serif,
+  Cinzel,
   JetBrains_Mono,
   Plus_Jakarta_Sans,
 } from "next/font/google";
@@ -16,17 +16,16 @@ import { CustomCursor } from "@/components/layout/CustomCursor";
 import { CinematicPreloader } from "@/components/layout/CinematicPreloader";
 import { GlobalThreeStage } from "@/components/three/GlobalThreeStage";
 
+const cinzel = Cinzel({
+  variable: "--font-cinzel",
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
+});
+
 const barlowCondensed = Barlow_Condensed({
   variable: "--font-barlow-condensed",
   subsets: ["latin"],
   weight: ["600", "700", "800"],
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -42,7 +41,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Priyanshu Bhardwaj — Backend Engineer & AI Systems",
+  title: "Priyanshu Bhardwaj — Doomsday Edition | Backend & AI Systems",
   description:
     "Backend Engineer & AI Systems developer — 4x Intern (Decawork AI YC S26, American Express, Interact AI, Examate), NIT Jalandhar CSE (9.52 CGPA, GATE 2026 AIR 1129).",
 };
@@ -51,16 +50,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${barlowCondensed.variable} ${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${cinzel.variable} ${barlowCondensed.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#090A0B] text-white selection:bg-[#D2FF00] selection:text-[#090A0B]">
+      <body className="min-h-full bg-[#040706] text-[#F1F4F2] selection:bg-[#1EE67A] selection:text-[#040706]">
         <PortfolioProvider>
           <PageTransitionProvider>
             <SmoothScrollProvider>
               <CinematicPreloader />
               <TopographicBg />
               <GlobalThreeStage />
-              <div aria-hidden="true" className="grain-overlay fixed inset-0 z-[1] opacity-50" />
+              <div aria-hidden="true" className="grain-overlay fixed inset-0 z-[1] opacity-55" />
               <TelemetryNavbar />
               <CommandPalette />
               <CustomCursor />

@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { TransitionLink } from "@/components/layout/TransitionLink";
 import { FileText, Terminal } from "lucide-react";
 import { usePortfolio } from "@/components/providers/PortfolioProvider";
 import { PROFILE } from "@/data/profile";
+import { TransitionLink } from "@/components/layout/TransitionLink";
 
 export function TelemetryNavbar() {
   const { setCmdOpen } = usePortfolio();
@@ -28,25 +28,32 @@ export function TelemetryNavbar() {
     <header
       className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "border-b border-white/12 bg-[#090A0B]/88 backdrop-blur-md"
+          ? "border-b border-[#1EE67A]/18 bg-[#040706]/88 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
+      {/* Top 2px Doomsday Emerald Progress Seam */}
       <div className="h-[2px] w-full bg-white/[0.04]">
         <div
-          className="h-full bg-[#D2FF00] transition-[width] duration-100"
+          className="h-full bg-gradient-to-r from-[#148549] via-[#1EE67A] to-[#C49347] shadow-[0_0_12px_#1EE67A] transition-[width] duration-100"
           style={{ width: `${scrollPct}%` }}
         />
       </div>
 
       <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between px-6 md:px-10">
+        {/* Sovereign Forged Crest */}
         <TransitionLink href="/" className="group flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center border border-[#D2FF00]/70 bg-[#D2FF00]/12 font-mono text-xs font-bold text-[#D2FF00] transition-colors group-hover:bg-[#D2FF00] group-hover:text-[#090A0B]">
+          <div className="flex h-9 w-9 items-center justify-center border border-[#1EE67A]/60 bg-[#0B150F] font-sovereign text-xs font-extrabold text-[#1EE67A] shadow-[0_0_16px_rgba(30,230,122,0.18)] transition-all group-hover:bg-[#1EE67A] group-hover:text-[#040706]">
             PB
           </div>
-          <span className="font-display text-lg font-extrabold tracking-[0.06em] text-white uppercase">
-            {PROFILE.name}
-          </span>
+          <div className="flex flex-col">
+            <span className="font-sovereign text-sm font-extrabold tracking-[0.14em] text-[#F1F4F2] uppercase">
+              {PROFILE.name}
+            </span>
+            <span className="font-mono text-[9px] tracking-[0.22em] text-[#C49347]">
+              DOOMSDAY // EDITION
+            </span>
+          </div>
         </TransitionLink>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
@@ -60,7 +67,7 @@ export function TelemetryNavbar() {
             <TransitionLink
               key={link.href}
               href={link.href}
-              className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#C5CBC0] transition-colors hover:text-[#D2FF00]"
+              className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#CBD2CD] transition-colors hover:text-[#1EE67A]"
             >
               {link.label}
             </TransitionLink>
@@ -71,17 +78,17 @@ export function TelemetryNavbar() {
           <button
             type="button"
             onClick={() => setCmdOpen(true)}
-            className="inline-flex items-center gap-2 border border-white/15 bg-[#121416]/90 px-3 py-1.5 font-mono text-[11px] tracking-[0.14em] text-white transition-colors hover:border-[#D2FF00] hover:text-[#D2FF00]"
+            className="inline-flex items-center gap-2 border border-white/15 bg-[#0B120E]/90 px-3 py-1.5 font-mono text-[11px] tracking-[0.14em] text-white transition-colors hover:border-[#1EE67A] hover:text-[#1EE67A]"
           >
-            <Terminal className="h-3.5 w-3.5 text-[#D2FF00]" />
-            <kbd className="text-[10px] font-semibold text-[#D2FF00]">⌘K</kbd>
+            <Terminal className="h-3.5 w-3.5 text-[#1EE67A]" />
+            <kbd className="text-[10px] font-semibold text-[#1EE67A]">⌘K</kbd>
           </button>
 
           <a
             href={PROFILE.resumeUrl}
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center gap-1.5 bg-[#D2FF00] px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#090A0B] uppercase transition-opacity hover:opacity-90 lg:inline-flex"
+            className="hidden items-center gap-1.5 bg-[#1EE67A] px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#040706] uppercase shadow-[0_0_20px_rgba(30,230,122,0.3)] transition-opacity hover:opacity-90 lg:inline-flex"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>RESUME</span>

@@ -108,10 +108,10 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
         {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}
-            className="pt-blade relative h-full w-full border-r border-white/[0.04] bg-[#090A0B] last:border-r-0"
+            className="pt-blade relative h-full w-full border-r border-[#1EE67A]/12 bg-[#040706] last:border-r-0"
           >
-            <div className="absolute top-0 right-0 left-0 h-1 bg-[#D2FF00]" />
-            <div className="absolute right-0 bottom-0 left-0 h-1 bg-[#D2FF00]" />
+            <div className="absolute top-0 right-0 left-0 h-1 bg-[#1EE67A] shadow-[0_0_16px_#1EE67A]" />
+            <div className="absolute right-0 bottom-0 left-0 h-1 bg-[#1EE67A] shadow-[0_0_16px_#1EE67A]" />
           </div>
         ))}
       </div>
