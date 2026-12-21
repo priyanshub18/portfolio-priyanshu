@@ -144,14 +144,19 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* RIGHT: Open Interactive Stage Framing the Persistent 3D Core */}
+        {/* RIGHT: Open Interactive Stage Framing the 3D Agent Gateway Mesh */}
         <button
           type="button"
           onClick={triggerPulse}
-          aria-label="Pulse 3D sculpture"
-          data-cursor="PULSE 3D"
-          className="relative z-10 h-[360px] w-full cursor-pointer bg-transparent focus:outline-none sm:h-[440px] lg:col-span-6 lg:h-[76vh]"
-        />
+          aria-label="Trigger agent gateway packet burst"
+          data-cursor="PING MESH"
+          className="group relative z-10 flex h-[360px] w-full cursor-pointer items-end justify-end bg-transparent p-2 focus:outline-none sm:h-[440px] lg:col-span-6 lg:h-[76vh]"
+        >
+          <span className="hero-fade-in inline-flex items-center gap-2 border border-white/15 bg-[#090A0B]/70 px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] text-[#989E95] uppercase backdrop-blur-md transition-colors group-hover:border-[#D2FF00]/60 group-hover:text-[#D2FF00]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D2FF00] animate-beacon" />
+            <span>AGENT GATEWAY // CLICK TO PING</span>
+          </span>
+        </button>
       </div>
 
       {/* Bottom Telemetry Line */}
