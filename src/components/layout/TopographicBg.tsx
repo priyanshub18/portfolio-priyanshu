@@ -17,9 +17,10 @@ export function TopographicBg({ className = "" }: { className?: string }) {
       >
         <defs>
           <radialGradient id="topo-fade" cx="55%" cy="42%" r="65%">
-            <stop offset="0%" stopColor="#D2FF00" stopOpacity="0.45" />
-            <stop offset="55%" stopColor="#A9C632" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#0C0D0E" stopOpacity="0" />
+            <stop offset="0%" stopColor="#00F5FF" stopOpacity="0.42" />
+            <stop offset="40%" stopColor="#8B5CF6" stopOpacity="0.26" />
+            <stop offset="72%" stopColor="#FF1E8A" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#07080D" stopOpacity="0" />
           </radialGradient>
         </defs>
 

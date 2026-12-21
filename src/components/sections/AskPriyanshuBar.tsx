@@ -109,22 +109,23 @@ export function AskPriyanshuBar() {
       className="relative z-10 border-t border-white/12 py-20 md:py-24"
     >
       <div className="mx-auto max-w-[1380px] px-6 md:px-10">
-        <div className="ask-reveal border border-[#D2FF00]/30 bg-[#101311]/92 p-6 backdrop-blur-md md:p-9">
+        <div className="ask-reveal relative overflow-hidden border border-[#8B5CF6]/35 bg-[#0E101A]/94 p-6 backdrop-blur-md md:p-9">
+          <div className="bg-aurora-bar absolute top-0 right-0 left-0 h-[2px]" />
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.24em] text-[#D2FF00]">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.24em] text-[#00F5FF]">
+                <Sparkles className="h-3.5 w-3.5 text-[#A855F7]" />
                 <span>ASK PRIYANSHU // INSTANT RECRUITER BRIEF</span>
               </div>
               <h2 className="mt-2 font-display text-4xl leading-[0.9] font-extrabold text-white uppercase md:text-5xl">
                 ASK ANYTHING ABOUT MY{" "}
-                <span className="font-editorial font-normal text-[#D2FF00] lowercase">
+                <span className="font-editorial text-aurora font-normal lowercase">
                   work &amp; impact.
                 </span>
               </h2>
             </div>
 
-            <span className="font-mono text-[11px] tracking-[0.18em] text-[#989E95]">
+            <span className="font-mono text-[11px] tracking-[0.18em] text-[#949BB0]">
               GROUNDED 100% IN VERIFIED RESUME DATA
             </span>
           </div>
@@ -143,12 +144,12 @@ export function AskPriyanshuBar() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Ask about YC S26, American Express, RAG pipelines, GATE rank, or tech stack..."
               aria-label="Ask a question about Priyanshu"
-              className="flex-1 border border-white/20 bg-[#090A0B] px-5 py-4 font-mono text-xs text-white placeholder-[#7A8077] focus:border-[#D2FF00] focus:outline-none md:text-sm"
+              className="flex-1 border border-white/20 bg-[#07080D] px-5 py-4 font-mono text-xs text-white placeholder-[#767D94] focus:border-[#00F5FF] focus:outline-none md:text-sm"
             />
             <button
               type="submit"
               disabled={loading}
-              className="btn-wipe inline-flex items-center justify-center gap-2.5 bg-[#D2FF00] px-7 py-4 font-mono text-xs font-bold tracking-[0.18em] text-[#090A0B] uppercase disabled:opacity-50"
+              className="btn-wipe btn-aurora inline-flex items-center justify-center gap-2.5 px-7 py-4 font-mono text-xs font-bold tracking-[0.18em] uppercase disabled:opacity-50"
             >
               <span>{loading ? "THINKING..." : "ASK"}</span>
               <Send className="h-3.5 w-3.5" />
@@ -162,7 +163,7 @@ export function AskPriyanshuBar() {
                 key={s}
                 type="button"
                 onClick={() => ask(s)}
-                className="border border-white/12 bg-[#090A0B] px-3 py-1.5 font-mono text-[11px] text-[#C5CBC0] transition-colors hover:border-[#D2FF00] hover:text-[#D2FF00]"
+                className="border border-white/12 bg-[#07080D] px-3 py-1.5 font-mono text-[11px] text-[#C8CEE0] transition-colors hover:border-[#00F5FF] hover:text-[#00F5FF]"
               >
                 {s}
               </button>
@@ -171,17 +172,17 @@ export function AskPriyanshuBar() {
 
           {/* Streamed Answer Output */}
           {result && (
-            <div className="mt-6 border-l-2 border-[#D2FF00] bg-[#090A0B]/90 p-5">
-              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-[#989E95]">
+            <div className="mt-6 border-l-2 border-[#00F5FF] bg-[#07080D]/90 p-5">
+              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-[#949BB0]">
                 <span>{`Q: ${result.question}`}</span>
-                <span className="text-[#D2FF00]">
+                <span className="text-[#A855F7]">
                   {result.engine === "gemini" ? "GEMINI AI" : "INSTANT INDEX"}
                 </span>
               </div>
               <p className="mt-2.5 text-sm leading-relaxed text-white md:text-base">
                 {typedAnswer}
                 {typedAnswer.length < result.answer.length && (
-                  <span className="ml-1 inline-block h-4 w-1.5 bg-[#D2FF00] align-middle animate-pulse" />
+                  <span className="ml-1 inline-block h-4 w-1.5 bg-[#00F5FF] align-middle animate-pulse" />
                 )}
               </p>
 
@@ -194,7 +195,7 @@ export function AskPriyanshuBar() {
                         href={link.href}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 border border-[#D2FF00]/50 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#D2FF00] transition-colors hover:bg-[#D2FF00] hover:text-[#090A0B]"
+                        className="inline-flex items-center gap-1.5 border border-[#00F5FF]/50 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#00F5FF] transition-colors hover:bg-[#00F5FF] hover:text-[#07080D]"
                       >
                         <span>{link.label}</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -203,7 +204,7 @@ export function AskPriyanshuBar() {
                       <TransitionLink
                         key={link.label}
                         href={link.href}
-                        className="inline-flex items-center gap-1.5 border border-[#D2FF00]/50 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#D2FF00] transition-colors hover:bg-[#D2FF00] hover:text-[#090A0B]"
+                        className="inline-flex items-center gap-1.5 border border-[#00F5FF]/50 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#00F5FF] transition-colors hover:bg-[#00F5FF] hover:text-[#07080D]"
                       >
                         <span>{link.label}</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />

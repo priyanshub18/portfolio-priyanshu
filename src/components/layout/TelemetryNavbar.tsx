@@ -28,20 +28,20 @@ export function TelemetryNavbar() {
     <header
       className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "border-b border-white/12 bg-[#090A0B]/88 backdrop-blur-md"
+          ? "border-b border-white/12 bg-[#07080D]/88 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
       <div className="h-[2px] w-full bg-white/[0.04]">
         <div
-          className="h-full bg-[#D2FF00] transition-[width] duration-100"
+          className="bg-aurora-bar h-full transition-[width] duration-100"
           style={{ width: `${scrollPct}%` }}
         />
       </div>
 
       <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between px-6 md:px-10">
         <TransitionLink href="/" className="group flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center border border-[#D2FF00]/70 bg-[#D2FF00]/12 font-mono text-xs font-bold text-[#D2FF00] transition-colors group-hover:bg-[#D2FF00] group-hover:text-[#090A0B]">
+          <div className="flex h-8 w-8 items-center justify-center border border-[#00F5FF]/60 bg-gradient-to-br from-[#00F5FF]/15 via-[#8B5CF6]/15 to-[#FF1E8A]/15 font-mono text-xs font-bold text-[#00F5FF] transition-all group-hover:border-transparent group-hover:bg-gradient-to-r group-hover:from-[#00F5FF] group-hover:to-[#D2FF00] group-hover:text-[#07080D]">
             PB
           </div>
           <span className="font-display text-lg font-extrabold tracking-[0.06em] text-white uppercase">
@@ -60,7 +60,7 @@ export function TelemetryNavbar() {
             <TransitionLink
               key={link.href}
               href={link.href}
-              className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#C5CBC0] transition-colors hover:text-[#D2FF00]"
+              className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#C8CEE0] transition-colors hover:text-[#00F5FF]"
             >
               {link.label}
             </TransitionLink>
@@ -71,17 +71,17 @@ export function TelemetryNavbar() {
           <button
             type="button"
             onClick={() => setCmdOpen(true)}
-            className="inline-flex items-center gap-2 border border-white/15 bg-[#121416]/90 px-3 py-1.5 font-mono text-[11px] tracking-[0.14em] text-white transition-colors hover:border-[#D2FF00] hover:text-[#D2FF00]"
+            className="inline-flex items-center gap-2 border border-white/15 bg-[#0F111A]/90 px-3 py-1.5 font-mono text-[11px] tracking-[0.14em] text-white transition-colors hover:border-[#00F5FF] hover:text-[#00F5FF]"
           >
-            <Terminal className="h-3.5 w-3.5 text-[#D2FF00]" />
-            <kbd className="text-[10px] font-semibold text-[#D2FF00]">⌘K</kbd>
+            <Terminal className="h-3.5 w-3.5 text-[#00F5FF]" />
+            <kbd className="text-[10px] font-semibold text-[#00F5FF]">⌘K</kbd>
           </button>
 
           <a
             href={PROFILE.resumeUrl}
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center gap-1.5 bg-[#D2FF00] px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#090A0B] uppercase transition-opacity hover:opacity-90 lg:inline-flex"
+            className="btn-aurora hidden items-center gap-1.5 px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] uppercase transition-opacity hover:opacity-90 lg:inline-flex"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>RESUME</span>

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
-const BLADE_COUNT = 5;
+const BLADE_COLORS = ["#3B28FF", "#00F5FF", "#D2FF00", "#FF9E00", "#FF1E8A"];
 
 export function CinematicPreloader() {
   const [done, setDone] = useState(false);
@@ -111,14 +111,17 @@ export function CinematicPreloader() {
       aria-hidden="true"
       className="fixed inset-0 z-[150] overflow-hidden"
     >
-      {/* 5 Vertical Staggered Curtain Blades with Signal Lime Bottom Leading Edge */}
+      {/* 5 Vertical Staggered Curtain Blades with Full Aurora Spectrum Leading Edges */}
       <div className="absolute inset-0 grid grid-cols-5">
-        {Array.from({ length: BLADE_COUNT }).map((_, i) => (
+        {BLADE_COLORS.map((edgeColor, i) => (
           <div
             key={i}
-            className="preloader-blade relative h-full w-full border-r border-white/[0.04] bg-[#090A0B] last:border-r-0"
+            className="preloader-blade relative h-full w-full border-r border-white/[0.04] bg-[#07080D] last:border-r-0"
           >
-            <div className="absolute right-0 bottom-0 left-0 h-1.5 bg-[#D2FF00]" />
+            <div
+              className="absolute right-0 bottom-0 left-0 h-1.5"
+              style={{ backgroundColor: edgeColor }}
+            />
           </div>
         ))}
       </div>
@@ -130,24 +133,24 @@ export function CinematicPreloader() {
       >
         <div className="flex items-center justify-between font-mono text-xs tracking-[0.24em]">
           <div className="flex items-center gap-3 text-white">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#D2FF00] animate-beacon" />
+            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#00F5FF] via-[#8B5CF6] to-[#FF1E8A] animate-beacon" />
             <span className="font-semibold">PRIYANSHU BHARDWAJ</span>
           </div>
-          <span ref={statusRef} className="text-[#D2FF00]">
+          <span ref={statusRef} className="text-[#00F5FF]">
             BOOTING WEBGL SHADERS
           </span>
         </div>
 
         {/* Center Sweeping Progress Rail */}
         <div className="mx-auto w-full max-w-5xl">
-          <div className="mb-3 flex items-center justify-between font-mono text-[11px] tracking-[0.22em] text-[#989E95]">
+          <div className="mb-3 flex items-center justify-between font-mono text-[11px] tracking-[0.22em] text-[#949BB0]">
             <span>YC S26 • AMERICAN EXPRESS • NIT JALANDHAR</span>
             <span>BACKEND &amp; AI SYSTEMS</span>
           </div>
           <div className="h-[3px] w-full overflow-hidden bg-white/10">
             <div
               ref={barRef}
-              className="h-full w-full origin-left bg-[#D2FF00]"
+              className="bg-aurora-bar h-full w-full origin-left"
               style={{ transform: "scaleX(0)" }}
             />
           </div>
@@ -155,14 +158,14 @@ export function CinematicPreloader() {
 
         {/* Massive Kinetic 00 -> 100 Counter */}
         <div className="flex items-end justify-between">
-          <div className="hidden font-mono text-xs tracking-[0.22em] text-[#989E95] sm:block">
+          <div className="hidden font-mono text-xs tracking-[0.22em] text-[#949BB0] sm:block">
             PORTFOLIO // EDITION 2026
           </div>
 
           <div className="flex items-baseline gap-2">
             <span
               ref={numberRef}
-              className="inline-block font-display text-[clamp(5.5rem,18vw,14rem)] leading-[0.82] font-extrabold tracking-[-0.04em] text-[#D2FF00] tabular-nums"
+              className="text-aurora inline-block font-display text-[clamp(5.5rem,18vw,14rem)] leading-[0.82] font-extrabold tracking-[-0.04em] tabular-nums"
             >
               00
             </span>

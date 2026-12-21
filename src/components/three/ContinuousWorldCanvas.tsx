@@ -3,194 +3,250 @@
 import React, { Component, Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
 
 /* ============================================================================
-   SHADER 1: LIQUID-OBSIDIAN SCULPTED CORE
+   SHARED GLSL: 5-STOP AURORA-NEON SPECTRAL PALETTE
+   Deep Cobalt -> Blazing Cyan -> Signal Lime (#D2FF00) -> Solar Gold -> Hot Magenta
    ============================================================================ */
-const CORE_VERTEX = /* glsl */ `
-  uniform float uTime;
-  uniform float uScroll;
-  uniform float uPulse;
-  uniform vec2 uPointer;
+const GLSL_AURORA_PALETTE = /* glsl */ `
+  vec3 auroraPalette(float t) {
+    vec3 cCobalt  = vec3(0.24, 0.16, 1.00);
+    vec3 cCyan    = vec3(0.00, 0.96, 1.00);
+    vec3 cLime    = vec3(0.824, 1.00, 0.00);
+    vec3 cGold    = vec3(1.00, 0.62, 0.04);
+    vec3 cMagenta = vec3(1.00, 0.12, 0.56);
 
-  varying vec3 vNormal;
-  varying vec3 vWorldPos;
-  varying float vDisplace;
-
-  vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-  vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-  vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
-  vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
-
-  float snoise(vec3 v) {
-    const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
-    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-    vec3 i  = floor(v + dot(v, C.yyy));
-    vec3 x0 = v - i + dot(i, C.xxx);
-    vec3 g = step(x0.yzx, x0.xyz);
-    vec3 l = 1.0 - g;
-    vec3 i1 = min(g.xyz, l.zxy);
-    vec3 i2 = max(g.xyz, l.zxy);
-    vec3 x1 = x0 - i1 + C.xxx;
-    vec3 x2 = x0 - i2 + C.yyy;
-    vec3 x3 = x0 - D.yyy;
-    i = mod289(i);
-    vec4 p = permute(permute(permute(
-              i.z + vec4(0.0, i1.z, i2.z, 1.0))
-            + i.y + vec4(0.0, i1.y, i2.y, 1.0))
-            + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-    float n_ = 0.142857142857;
-    vec3 ns = n_ * D.wyz - D.xzx;
-    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
-    vec4 x_ = floor(j * ns.z);
-    vec4 y_ = floor(j - 7.0 * x_);
-    vec4 x = x_ * ns.x + ns.yyyy;
-    vec4 y = y_ * ns.x + ns.yyyy;
-    vec4 h = 1.0 - abs(x) - abs(y);
-    vec4 b0 = vec4(x.xy, y.xy);
-    vec4 b1 = vec4(x.zw, y.zw);
-    vec4 s0 = floor(b0) * 2.0 + 1.0;
-    vec4 s1 = floor(b1) * 2.0 + 1.0;
-    vec4 sh = -step(h, vec4(0.0));
-    vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
-    vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
-    vec3 p0 = vec3(a0.xy, h.x);
-    vec3 p1 = vec3(a0.zw, h.y);
-    vec3 p2 = vec3(a1.xy, h.z);
-    vec3 p3 = vec3(a1.zw, h.w);
-    vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
-    p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-    vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
-    m = m * m;
-    return 42.0 * dot(m * m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
-  }
-
-  float evalDisplace(vec3 p) {
-    float freq = 1.45 + uScroll * 0.9;
-    float t = uTime * 0.36;
-    float n1 = snoise(p * freq + vec3(t, -t * 0.7, t * 0.4));
-    float n2 = snoise(p * (freq * 2.2) - vec3(t * 0.8, t * 0.5, -t * 0.6)) * 0.42;
-    float pointerWave = sin(p.x * 3.0 + uPointer.x * 2.5) * cos(p.y * 3.0 + uPointer.y * 2.5) * 0.08;
-    float shockwave = sin(p.y * 9.0 - uTime * 12.0) * uPulse * 0.16;
-    return (n1 + n2) * (0.24 + uScroll * 0.12) + pointerWave + shockwave;
-  }
-
-  void main() {
-    float d = evalDisplace(position);
-    vec3 displaced = position + normal * d;
-
-    float eps = 0.025;
-    vec3 tangent = normalize(cross(normal, abs(normal.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0)));
-    vec3 bitangent = normalize(cross(normal, tangent));
-    vec3 pT = position + tangent * eps;
-    vec3 pB = position + bitangent * eps;
-    vec3 dT = (pT + normalize(pT) * evalDisplace(pT)) - displaced;
-    vec3 dB = (pB + normalize(pB) * evalDisplace(pB)) - displaced;
-    vec3 perturbedNormal = normalize(cross(dT, dB));
-
-    vDisplace = d;
-    vec4 worldPosition = modelMatrix * vec4(displaced, 1.0);
-    vWorldPos = worldPosition.xyz;
-    vNormal = normalize(mat3(modelMatrix) * perturbedNormal);
-
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+    float p = fract(t) * 5.0;
+    if (p < 1.0) return mix(cCobalt, cCyan, smoothstep(0.0, 1.0, p));
+    if (p < 2.0) return mix(cCyan, cLime, smoothstep(0.0, 1.0, p - 1.0));
+    if (p < 3.0) return mix(cLime, cGold, smoothstep(0.0, 1.0, p - 2.0));
+    if (p < 4.0) return mix(cGold, cMagenta, smoothstep(0.0, 1.0, p - 3.0));
+    return mix(cMagenta, cCobalt, smoothstep(0.0, 1.0, p - 4.0));
   }
 `;
 
-const CORE_FRAGMENT = /* glsl */ `
+/* ============================================================================
+   SHADER 1: GPU-MORPHING LUMINOUS STRANGE ATTRACTOR SILK RIBBONS
+   Seamlessly morphs 30 woven 3D tubular trajectories across 3 chaotic
+   dynamical systems (Lorenz-63, Aizawa, Halvorsen) on the GPU.
+   ============================================================================ */
+const RIBBON_VERTEX = /* glsl */ `
   uniform float uTime;
+  uniform vec3 uWeights;
+  uniform float uMorphBurst;
   uniform float uScroll;
-  uniform float uPulse;
+  uniform vec2 uPointer;
+
+  attribute vec3 aPos1;
+  attribute vec3 aPos2;
+  attribute float aRibbonId;
+  attribute float aArcU;
+  attribute float aSpeed;
+
+  varying float vArcU;
+  varying float vRibbonId;
+  varying float vSpeed;
+  varying float vDepth;
+
+  void main() {
+    // Smooth GPU morph across all 3 mathematical strange attractors
+    vec3 pos = position * uWeights.x + aPos1 * uWeights.y + aPos2 * uWeights.z;
+
+    // Helical silk-unravel burst during attractor bifurcation transitions
+    float swirlAngle = uMorphBurst * (1.8 + aRibbonId * 2.4) * (0.5 + aArcU);
+    float cs = cos(swirlAngle);
+    float sn = sin(swirlAngle);
+    pos.xz = mat2(cs, -sn, sn, cs) * pos.xz;
+    pos *= 1.0 + uMorphBurst * 0.24 * sin(aArcU * 3.14159);
+
+    // Subtle organic breathing wave along each trajectory
+    float breathe = sin(aArcU * 6.28318 * 2.0 - uTime * 1.4 + aRibbonId * 6.28) * 0.025;
+    pos += normalize(pos + vec3(0.0001)) * breathe;
+
+    // Gentle cursor field warp
+    pos.x += uPointer.x * 0.14 * sin(pos.y * 0.9 + 0.5);
+    pos.y += uPointer.y * 0.14 * cos(pos.x * 0.9 + 0.5);
+
+    // Unfurl gracefully as the user scrolls down the page
+    pos *= 1.0 + smoothstep(0.08, 0.65, uScroll) * 0.45;
+
+    vArcU = aArcU;
+    vRibbonId = aRibbonId;
+    vSpeed = aSpeed;
+
+    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    vDepth = clamp((-mvPos.z - 3.5) / 6.0, 0.0, 1.0);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const RIBBON_FRAGMENT = /* glsl */ `
+  uniform float uTime;
   uniform float uOpacity;
-  uniform vec2 uPointer;
+  uniform float uMorphBurst;
+  uniform float uHueOffset;
 
-  varying vec3 vNormal;
-  varying vec3 vWorldPos;
-  varying float vDisplace;
+  varying float vArcU;
+  varying float vRibbonId;
+  varying float vSpeed;
+  varying float vDepth;
+
+  ${GLSL_AURORA_PALETTE}
 
   void main() {
-    vec3 N = normalize(vNormal);
-    vec3 V = normalize(cameraPosition - vWorldPos);
+    // Two counter-phased glowing plasma comets streaming continuously along every ribbon
+    float rate1 = 0.22 + fract(vRibbonId * 4.37) * 0.18;
+    float p1 = fract(vArcU * 1.5 - uTime * rate1 + vRibbonId * 1.7);
+    float comet1 = smoothstep(0.0, 0.14, p1) * smoothstep(0.62, 0.14, p1);
 
-    vec3 keyLight = normalize(vec3(3.5 + uPointer.x * 2.5, 4.2 + uPointer.y * 2.0, 4.0));
-    vec3 rimLight = normalize(vec3(-4.0, -1.2, -2.5));
+    float rate2 = 0.14 + fract(vRibbonId * 7.13) * 0.15;
+    float p2 = fract(vArcU * 2.5 - uTime * rate2 + vRibbonId * 3.1 + 0.5);
+    float comet2 = smoothstep(0.0, 0.10, p2) * smoothstep(0.42, 0.10, p2);
 
-    float diffKey = max(dot(N, keyLight), 0.0);
-    float diffRim = max(dot(N, rimLight), 0.0);
+    // Taper smoothly at the ribbon endpoints so filaments float seamlessly in space
+    float tipFade = smoothstep(0.0, 0.08, vArcU) * smoothstep(1.0, 0.92, vArcU);
 
-    vec3 H1 = normalize(keyLight + V);
-    float spec1 = pow(max(dot(N, H1), 0.0), 54.0);
+    // Rich jewel-toned hue driven by velocity, trajectory index, and active attractor mood
+    float hue = vArcU * 0.72 + vSpeed * 0.35 + vRibbonId * 0.48 + uHueOffset - uTime * 0.04;
+    vec3 col = auroraPalette(hue);
 
-    vec3 H2 = normalize(rimLight + V);
-    float spec2 = pow(max(dot(N, H2), 0.0), 28.0);
+    // Incandescent white-hot core on fast comet heads & morph bursts
+    float energy = 0.28 + comet1 * 0.95 + comet2 * 0.55 + uMorphBurst * 0.75;
+    col = mix(col, vec3(1.0, 0.99, 0.96), clamp(comet1 * 0.42 + uMorphBurst * 0.32, 0.0, 0.85));
 
-    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.5);
+    float depthFade = mix(1.0, 0.45, vDepth);
+    float alpha = tipFade * clamp(energy * 0.62, 0.0, 0.95) * depthFade * uOpacity;
 
-    vec3 obsidian = vec3(0.04, 0.048, 0.044);
-    vec3 carbonSheen = vec3(0.14, 0.16, 0.13);
-    vec3 mossLime = vec3(0.66, 0.78, 0.20);
-    vec3 signalLime = vec3(0.824, 1.0, 0.0);
-    vec3 coolWhite = vec3(0.96, 0.98, 0.94);
-
-    float contourWave = abs(fract((vDisplace * 9.5) - uTime * 0.14) - 0.5);
-    float contourLine = 1.0 - smoothstep(0.025, 0.068, contourWave);
-    float crestMask = smoothstep(0.02, 0.26, vDisplace);
-
-    vec3 color = mix(obsidian, carbonSheen, diffKey * 0.75 + 0.15);
-    color += mossLime * diffRim * 0.34;
-    color += coolWhite * spec1 * 0.75;
-    color += signalLime * spec2 * 0.65;
-    color += signalLime * fresnel * (0.98 + uScroll * 0.4 + uPulse * 0.9);
-    color += signalLime * contourLine * (0.24 + crestMask * 0.56 + uPulse * 0.55);
-
-    gl_FragColor = vec4(color, uOpacity);
+    gl_FragColor = vec4(col * (1.0 + comet1 * 0.5), alpha);
   }
 `;
 
 /* ============================================================================
-   SHADER 2: SLIPSTREAM PARTICLE GALAXY
+   SHADER 2: 4,200 GPU-MORPHING FLOWING VELOCITY SPARKS
+   Particles streaming along the chaotic manifold, changing hue with velocity.
    ============================================================================ */
-const PARTICLE_VERTEX = /* glsl */ `
+const SPARK_VERTEX = /* glsl */ `
   uniform float uTime;
+  uniform vec3 uWeights;
+  uniform float uMorphBurst;
   uniform float uScroll;
-  uniform float uPulse;
+  uniform vec2 uPointer;
+
+  attribute vec3 aPos1;
+  attribute vec3 aPos2;
+  attribute float aParam;
   attribute float aScale;
-  attribute float aPhase;
+  attribute float aSeed;
+  attribute float aSpeed;
+
   varying float vAlpha;
+  varying float vHue;
+  varying float vFlare;
 
   void main() {
-    vec3 pos = position;
-    float angle = uTime * 0.14 + aPhase * 0.15 + uScroll * 2.2;
-    float c = cos(angle);
-    float s = sin(angle);
-    pos.xz = mat2(c, -s, s, c) * pos.xz;
-    pos.y += sin(uTime * 0.8 + aPhase) * 0.12;
+    vec3 pos = position * uWeights.x + aPos1 * uWeights.y + aPos2 * uWeights.z;
 
-    // Expand gracefully into a sweeping starfield slipstream mid-page
-    float spread = 1.0 + smoothstep(0.12, 0.65, uScroll) * 1.45 + uPulse * 0.24;
+    // Swirl outward like luminous stardust during attractor morph transitions
+    float swirl = uMorphBurst * (2.6 + aSeed * 3.5);
+    float cs = cos(swirl);
+    float sn = sin(swirl);
+    pos.xz = mat2(cs, -sn, sn, cs) * pos.xz;
+    pos.y += sin(aSeed * 12.0 + uTime * 2.0) * uMorphBurst * 0.45;
+    pos *= 1.0 + uMorphBurst * (0.35 + aSeed * 0.3);
+
+    // Subtle organic shimmer
+    pos.x += sin(uTime * 0.9 + aSeed * 18.0) * 0.03;
+    pos.y += cos(uTime * 0.8 + aSeed * 14.0) * 0.03;
+    pos.x += uPointer.x * 0.16 * (0.4 + aSeed * 0.6);
+    pos.y += uPointer.y * 0.16 * (0.4 + aSeed * 0.6);
+
+    // Expand gracefully into a rich atmospheric constellation on scroll
+    float spread = 1.0 + smoothstep(0.08, 0.70, uScroll) * (1.15 + aSeed * 0.8);
     pos *= spread;
+
+    // Travelling velocity wave along the chaotic stream
+    float streamWave = fract(aParam * 3.0 - uTime * (0.24 + aSpeed * 0.16) + aSeed);
+    float pulseWave = smoothstep(0.0, 0.15, streamWave) * smoothstep(0.55, 0.15, streamWave);
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
-    gl_PointSize = clamp((aScale * (34.0 + uPulse * 14.0)) / -mvPos.z, 1.5, 8.0);
-    vAlpha = 0.28 + 0.48 * (0.5 + 0.5 * sin(uTime * 1.8 + aPhase));
+
+    float ptSize = (aScale * (24.0 + pulseWave * 28.0 + uMorphBurst * 24.0)) / max(-mvPos.z, 1.0);
+    gl_PointSize = clamp(ptSize, 1.6, 15.0);
+
+    vFlare = clamp(pulseWave + uMorphBurst * 0.8, 0.0, 1.0);
+    vHue = aParam * 0.85 + aSpeed * 0.4 + aSeed * 0.25 - uTime * 0.035;
+    vAlpha = (0.18 + pulseWave * 0.78 + uMorphBurst * 0.35)
+           * (1.0 - smoothstep(0.76, 0.98, uScroll) * 0.75);
   }
 `;
 
-const PARTICLE_FRAGMENT = /* glsl */ `
+const SPARK_FRAGMENT = /* glsl */ `
+  uniform float uHueOffset;
   varying float vAlpha;
+  varying float vHue;
+  varying float vFlare;
+
+  ${GLSL_AURORA_PALETTE}
+
   void main() {
-    float dist = length(gl_PointCoord - vec2(0.5));
+    vec2 uv = gl_PointCoord - vec2(0.5);
+    float dist = length(uv);
     if (dist > 0.5) discard;
-    float glow = smoothstep(0.5, 0.06, dist);
-    vec3 col = mix(vec3(0.824, 1.0, 0.0), vec3(0.96, 0.98, 0.94), glow * 0.45);
-    gl_FragColor = vec4(col, glow * vAlpha);
+
+    float core = smoothstep(0.18, 0.02, dist);
+    float halo = pow(smoothstep(0.5, 0.0, dist), 1.9);
+
+    // Crisp 4-point optical glint on energetic sparks
+    float glint = (exp(-abs(uv.x) * 18.0) * exp(-abs(uv.y) * 5.0)
+                 + exp(-abs(uv.y) * 18.0) * exp(-abs(uv.x) * 5.0)) * 0.38 * vFlare;
+
+    vec3 col = auroraPalette(vHue + uHueOffset);
+    col = mix(col, vec3(1.0), clamp(core * 0.8 + glint * 0.5, 0.0, 1.0));
+    float alpha = clamp(halo * 0.72 + core * 0.5 + glint, 0.0, 1.0) * vAlpha;
+
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
 /* ============================================================================
-   SHADER 3: FOOTER TOPOGRAPHIC WAVE HORIZON
+   SHADER 3: VOLUMETRIC CHROMATIC AURA BACKDROP (SUBTLE LUMINOUS POOL)
+   ============================================================================ */
+const AURA_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const AURA_FRAGMENT = /* glsl */ `
+  uniform float uTime;
+  uniform float uOpacity;
+  uniform float uHueOffset;
+  uniform float uMorphBurst;
+  varying vec2 vUv;
+
+  ${GLSL_AURORA_PALETTE}
+
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float r = length(p);
+    if (r > 1.0) discard;
+
+    float angle = atan(p.y, p.x) / 6.28318 + 0.5;
+    float glow = pow(1.0 - r, 2.6);
+    float nebula = 0.65 + 0.35 * sin(angle * 12.566 - uTime * 0.45 + r * 3.5);
+
+    vec3 col = auroraPalette(angle * 0.8 + r * 0.35 + uHueOffset - uTime * 0.04);
+    float alpha = glow * nebula * (0.20 + uMorphBurst * 0.14) * uOpacity;
+
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+/* ============================================================================
+   SHADER 4: AURORA HOLOGRAPHIC FOOTER WAVE HORIZON
    ============================================================================ */
 const WAVE_VERTEX = /* glsl */ `
   uniform float uTime;
@@ -201,10 +257,10 @@ const WAVE_VERTEX = /* glsl */ `
   void main() {
     vUv = uv;
     vec3 pos = position;
-    float w1 = sin(pos.x * 0.68 + uTime * 0.55) * cos(pos.y * 0.54 - uTime * 0.42);
-    float w2 = sin((pos.x + pos.y) * 0.44 - uTime * 0.35) * 0.55;
-    float mouseBump = exp(-distance(uv, uPointer * 0.5 + 0.5) * 3.5) * 0.7;
-    float elev = (w1 + w2) * 0.52 + mouseBump;
+    float w1 = sin(pos.x * 0.64 + uTime * 0.55) * cos(pos.y * 0.52 - uTime * 0.42);
+    float w2 = sin((pos.x + pos.y) * 0.42 - uTime * 0.35) * 0.58;
+    float mouseBump = exp(-distance(uv, uPointer * 0.5 + 0.5) * 3.2) * 0.85;
+    float elev = (w1 + w2) * 0.56 + mouseBump;
     pos.z += elev;
     vElev = elev;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
@@ -212,59 +268,438 @@ const WAVE_VERTEX = /* glsl */ `
 `;
 
 const WAVE_FRAGMENT = /* glsl */ `
+  uniform float uTime;
   uniform float uWaveAlpha;
   varying float vElev;
   varying vec2 vUv;
 
+  ${GLSL_AURORA_PALETTE}
+
   void main() {
     float edgeFade = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x)
                    * smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
-    float crest = smoothstep(-0.2, 0.75, vElev);
-    vec3 olive = vec3(0.24, 0.32, 0.12);
-    vec3 lime = vec3(0.824, 1.0, 0.0);
-    vec3 col = mix(olive, lime, crest);
-    gl_FragColor = vec4(col, edgeFade * (0.15 + crest * 0.42) * uWaveAlpha);
+    float crest = smoothstep(-0.35, 0.85, vElev);
+
+    vec3 deepIndigo = vec3(0.10, 0.08, 0.30);
+    vec3 col = mix(deepIndigo, auroraPalette(vUv.x * 1.1 + crest * 0.45 - uTime * 0.05), 0.35 + crest * 0.65);
+
+    gl_FragColor = vec4(col, edgeFade * (0.18 + crest * 0.55) * uWaveAlpha);
   }
 `;
+
+/* ============================================================================
+   REAL MATHEMATICAL RK4 INTEGRATORS FOR 3 STRANGE ATTRACTORS
+   1. Lorenz-63 ("The Butterfly Effect")
+   2. Aizawa ("Toroidal Chaos Vortex")
+   3. Halvorsen ("3-Fold Cyclic Symmetry Knot")
+   ============================================================================ */
+type DerivFn = (x: number, y: number, z: number) => [number, number, number];
+
+function integrateAttractor(
+  deriv: DerivFn,
+  start: [number, number, number],
+  dt: number,
+  warmup: number,
+  totalSamples: number,
+  stride: number,
+  orient: (x: number, y: number, z: number) => [number, number, number],
+  targetRadius = 2.15
+): { points: THREE.Vector3[]; speeds: number[] } {
+  let [x, y, z] = start;
+
+  const rk4Step = () => {
+    const [k1x, k1y, k1z] = deriv(x, y, z);
+    const [k2x, k2y, k2z] = deriv(
+      x + 0.5 * dt * k1x,
+      y + 0.5 * dt * k1y,
+      z + 0.5 * dt * k1z
+    );
+    const [k3x, k3y, k3z] = deriv(
+      x + 0.5 * dt * k2x,
+      y + 0.5 * dt * k2y,
+      z + 0.5 * dt * k2z
+    );
+    const [k4x, k4y, k4z] = deriv(
+      x + dt * k3x,
+      y + dt * k3y,
+      z + dt * k3z
+    );
+
+    const nx = x + (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+    const ny = y + (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+    const nz = z + (dt / 6) * (k1z + 2 * k2z + 2 * k3z + k4z);
+
+    if (Number.isFinite(nx) && Number.isFinite(ny) && Number.isFinite(nz)) {
+      x = nx;
+      y = ny;
+      z = nz;
+    }
+  };
+
+  for (let i = 0; i < warmup; i++) rk4Step();
+
+  const raw: THREE.Vector3[] = [];
+  const rawSpeeds: number[] = [];
+  const mean = new THREE.Vector3();
+
+  for (let i = 0; i < totalSamples; i++) {
+    for (let s = 0; s < stride; s++) rk4Step();
+    const [dx, dy, dz] = deriv(x, y, z);
+    const spd = Math.hypot(dx, dy, dz);
+    const [ox, oy, oz] = orient(x, y, z);
+    const v = new THREE.Vector3(ox, oy, oz);
+    raw.push(v);
+    rawSpeeds.push(spd);
+    mean.add(v);
+  }
+
+  mean.divideScalar(raw.length);
+
+  let maxR = 0.001;
+  let maxSpd = 0.001;
+  for (let i = 0; i < raw.length; i++) {
+    raw[i].sub(mean);
+    const len = raw[i].length();
+    if (len > maxR) maxR = len;
+    if (rawSpeeds[i] > maxSpd) maxSpd = rawSpeeds[i];
+  }
+
+  const normScale = targetRadius / maxR;
+  for (let i = 0; i < raw.length; i++) {
+    raw[i].multiplyScalar(normScale);
+    rawSpeeds[i] = rawSpeeds[i] / maxSpd;
+  }
+
+  return { points: raw, speeds: rawSpeeds };
+}
+
+function buildTubeVerticesForCurves(
+  points: THREE.Vector3[],
+  speeds: number[],
+  ribbonCount: number,
+  segsPerRibbon: number,
+  radialSides: number,
+  baseTubeRadius: number
+): { positions: Float32Array; speeds: Float32Array } {
+  const vertsPerRibbon = segsPerRibbon * radialSides;
+  const totalVerts = ribbonCount * vertsPerRibbon;
+  const outPos = new Float32Array(totalVerts * 3);
+  const outSpd = new Float32Array(totalVerts);
+
+  const tangent = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  const binormal = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  const altUp = new THREE.Vector3(1, 0, 0);
+
+  let vIdx = 0;
+  for (let r = 0; r < ribbonCount; r++) {
+    const startOffset = r * (segsPerRibbon - 8);
+    // Vary thickness subtly per ribbon for lush layered silk depth
+    const radius = baseTubeRadius * (0.72 + ((r * 7) % 5) * 0.14);
+
+    for (let s = 0; s < segsPerRibbon; s++) {
+      const i0 = (startOffset + s) % points.length;
+      const iPrev = (i0 - 1 + points.length) % points.length;
+      const iNext = (i0 + 1) % points.length;
+
+      const p = points[i0];
+      tangent.subVectors(points[iNext], points[iPrev]);
+      if (tangent.lengthSq() < 1e-8) tangent.set(0, 1, 0);
+      else tangent.normalize();
+
+      const ref = Math.abs(tangent.y) > 0.92 ? altUp : up;
+      normal.crossVectors(tangent, ref).normalize();
+      binormal.crossVectors(tangent, normal).normalize();
+
+      // Gently taper ribbon ends
+      const u = s / (segsPerRibbon - 1);
+      const taper = Math.sin(u * Math.PI);
+      const rad = radius * (0.3 + 0.7 * taper);
+
+      for (let side = 0; side < radialSides; side++) {
+        const theta = (side / radialSides) * Math.PI * 2;
+        const cs = Math.cos(theta) * rad;
+        const sn = Math.sin(theta) * rad;
+
+        outPos[vIdx * 3] = p.x + normal.x * cs + binormal.x * sn;
+        outPos[vIdx * 3 + 1] = p.y + normal.y * cs + binormal.y * sn;
+        outPos[vIdx * 3 + 2] = p.z + normal.z * cs + binormal.z * sn;
+        outSpd[vIdx] = speeds[i0];
+        vIdx++;
+      }
+    }
+  }
+
+  return { positions: outPos, speeds: outSpd };
+}
+
+function hash01(seed: number): number {
+  const s = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+const ATTRACTOR_HUE_OFFSETS = [0.02, 0.36, 0.68];
+const HOLD_DURATION_SEC = 6.5;
+const AUTO_TRANSITION_SEC = 2.4;
+const CLICK_TRANSITION_SEC = 1.9;
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
 
 function ContinuousWorldScene({
   scrollRef,
   pointerRef,
-  pulseRef,
+  manualTriggerRef,
 }: {
   scrollRef: React.MutableRefObject<number>;
   pointerRef: React.MutableRefObject<THREE.Vector2>;
-  pulseRef: React.MutableRefObject<number>;
+  manualTriggerRef: React.MutableRefObject<number>;
 }) {
   const { viewport } = useThree();
+
   const rootRef = useRef<THREE.Group>(null);
-  const coreMatRef = useRef<THREE.ShaderMaterial>(null);
-  const particleMatRef = useRef<THREE.ShaderMaterial>(null);
+  const ribbonsGroupRef = useRef<THREE.Group>(null);
+  const ribbonMatRef = useRef<THREE.ShaderMaterial>(null);
+  const sparkMatRef = useRef<THREE.ShaderMaterial>(null);
+  const auraMatRef = useRef<THREE.ShaderMaterial>(null);
   const waveMatRef = useRef<THREE.ShaderMaterial>(null);
   const waveMeshRef = useRef<THREE.Mesh>(null);
-  const shroud1Ref = useRef<THREE.Group>(null);
-  const shroud2Ref = useRef<THREE.Group>(null);
-  const shroud3Ref = useRef<THREE.Group>(null);
 
   const smoothScroll = useRef(0);
   const smoothPointer = useRef(new THREE.Vector2(0, 0));
 
-  const coreUniforms = useMemo(
+  // Fixed-timing state machine for automatic + click-triggered smooth morphing
+  const morphState = useRef({
+    activeIdx: 0,
+    lastManualTrigger: 0,
+    isTransitioning: false,
+    holdElapsed: 0,
+    transitionElapsed: 0,
+    transitionDuration: AUTO_TRANSITION_SEC,
+    burstAmplitude: 0.58,
+    startWeights: new THREE.Vector3(1, 0, 0),
+    endWeights: new THREE.Vector3(1, 0, 0),
+    currentWeights: new THREE.Vector3(1, 0, 0),
+    startHue: ATTRACTOR_HUE_OFFSETS[0],
+    endHue: ATTRACTOR_HUE_OFFSETS[0],
+    currentHue: ATTRACTOR_HUE_OFFSETS[0],
+  });
+
+  // Pre-integrate all 3 strange attractors & build shared-topology GPU-morphing geometries
+  const { ribbonGeometry, sparkGeometry } = useMemo(() => {
+    const RIBBON_COUNT = 28;
+    const SEGS_PER_RIBBON = 96;
+    const RADIAL_SIDES = 6;
+    const TOTAL_PATH_SAMPLES = RIBBON_COUNT * (SEGS_PER_RIBBON - 8) + 120;
+
+    // 1) Lorenz-63 ("Butterfly Effect") — wings upright facing viewer
+    const lorenz = integrateAttractor(
+      (x, y, z) => [10 * (y - x), x * (28 - z) - y, x * y - (8 / 3) * z],
+      [0.1, 0.0, 0.0],
+      0.0052,
+      1500,
+      TOTAL_PATH_SAMPLES,
+      2,
+      (x, y, z) => [x, z, y],
+      2.2
+    );
+
+    // 2) Aizawa ("Toroidal Chaos Vortex") — funnel upright
+    const aizawa = integrateAttractor(
+      (x, y, z) => [
+        (z - 0.7) * x - 3.5 * y,
+        3.5 * x + (z - 0.7) * y,
+        0.6 + 0.95 * z - (z * z * z) / 3 - (x * x + y * y) * (1 + 0.25 * z) + 0.1 * z * x * x * x,
+      ],
+      [0.1, 0.0, 0.0],
+      0.011,
+      1200,
+      TOTAL_PATH_SAMPLES,
+      2,
+      (x, y, z) => [x, z, y],
+      2.15
+    );
+
+    // 3) Halvorsen ("3-Fold Cyclic Symmetry Knot") — rotated to showcase 3-fold symmetry
+    const halvorsen = integrateAttractor(
+      (x, y, z) => [
+        -1.4 * x - 4 * y - 4 * z - y * y,
+        -1.4 * y - 4 * z - 4 * x - z * z,
+        -1.4 * z - 4 * x - 4 * y - x * x,
+      ],
+      [-1.48, -1.51, 2.04],
+      0.0048,
+      1500,
+      TOTAL_PATH_SAMPLES,
+      2,
+      (x, y, z) => [
+        (x - y) * 0.7071,
+        (x + y - 2 * z) * 0.4082,
+        (x + y + z) * 0.5773,
+      ],
+      2.2
+    );
+
+    // Build morphing 3D tube mesh across all 3 attractors
+    const tube0 = buildTubeVerticesForCurves(
+      lorenz.points,
+      lorenz.speeds,
+      RIBBON_COUNT,
+      SEGS_PER_RIBBON,
+      RADIAL_SIDES,
+      0.018
+    );
+    const tube1 = buildTubeVerticesForCurves(
+      aizawa.points,
+      aizawa.speeds,
+      RIBBON_COUNT,
+      SEGS_PER_RIBBON,
+      RADIAL_SIDES,
+      0.018
+    );
+    const tube2 = buildTubeVerticesForCurves(
+      halvorsen.points,
+      halvorsen.speeds,
+      RIBBON_COUNT,
+      SEGS_PER_RIBBON,
+      RADIAL_SIDES,
+      0.018
+    );
+
+    const totalVerts = RIBBON_COUNT * SEGS_PER_RIBBON * RADIAL_SIDES;
+    const ribbonIds = new Float32Array(totalVerts);
+    const arcUs = new Float32Array(totalVerts);
+    const avgSpeeds = new Float32Array(totalVerts);
+
+    const indices: number[] = [];
+    let vi = 0;
+    for (let r = 0; r < RIBBON_COUNT; r++) {
+      const baseV = r * SEGS_PER_RIBBON * RADIAL_SIDES;
+      for (let s = 0; s < SEGS_PER_RIBBON; s++) {
+        const u = s / (SEGS_PER_RIBBON - 1);
+        for (let side = 0; side < RADIAL_SIDES; side++) {
+          ribbonIds[vi] = r / RIBBON_COUNT;
+          arcUs[vi] = u;
+          avgSpeeds[vi] = (tube0.speeds[vi] + tube1.speeds[vi] + tube2.speeds[vi]) / 3;
+          vi++;
+        }
+
+        if (s < SEGS_PER_RIBBON - 1) {
+          const rowA = baseV + s * RADIAL_SIDES;
+          const rowB = baseV + (s + 1) * RADIAL_SIDES;
+          for (let side = 0; side < RADIAL_SIDES; side++) {
+            const nextSide = (side + 1) % RADIAL_SIDES;
+            indices.push(rowA + side, rowB + side, rowB + nextSide);
+            indices.push(rowA + side, rowB + nextSide, rowA + nextSide);
+          }
+        }
+      }
+    }
+
+    const rGeo = new THREE.BufferGeometry();
+    rGeo.setAttribute("position", new THREE.BufferAttribute(tube0.positions, 3));
+    rGeo.setAttribute("aPos1", new THREE.BufferAttribute(tube1.positions, 3));
+    rGeo.setAttribute("aPos2", new THREE.BufferAttribute(tube2.positions, 3));
+    rGeo.setAttribute("aRibbonId", new THREE.BufferAttribute(ribbonIds, 1));
+    rGeo.setAttribute("aArcU", new THREE.BufferAttribute(arcUs, 1));
+    rGeo.setAttribute("aSpeed", new THREE.BufferAttribute(avgSpeeds, 1));
+    rGeo.setIndex(indices);
+
+    // Build 4,200 GPU-morphing flowing velocity sparks hugging the 3 manifolds
+    const SPARK_COUNT = 4200;
+    const sp0 = new Float32Array(SPARK_COUNT * 3);
+    const sp1 = new Float32Array(SPARK_COUNT * 3);
+    const sp2 = new Float32Array(SPARK_COUNT * 3);
+    const spParam = new Float32Array(SPARK_COUNT);
+    const spScale = new Float32Array(SPARK_COUNT);
+    const spSeed = new Float32Array(SPARK_COUNT);
+    const spSpeed = new Float32Array(SPARK_COUNT);
+
+    for (let i = 0; i < SPARK_COUNT; i++) {
+      const normT = i / SPARK_COUNT;
+      const sampleIdx = Math.floor(normT * (lorenz.points.length - 1));
+      const seed = hash01(i * 3.17 + 0.7);
+      const isAmbient = i % 5 === 0;
+      const jitterMag = isAmbient ? 0.42 + hash01(i * 9.3) * 0.95 : 0.04 + hash01(i * 7.1) * 0.16;
+
+      const jx = (hash01(i * 11.1) - 0.5) * 2 * jitterMag;
+      const jy = (hash01(i * 13.7) - 0.5) * 2 * jitterMag;
+      const jz = (hash01(i * 17.3) - 0.5) * 2 * jitterMag;
+
+      const p0 = lorenz.points[sampleIdx];
+      const p1 = aizawa.points[sampleIdx];
+      const p2 = halvorsen.points[sampleIdx];
+
+      sp0[i * 3] = p0.x + jx;
+      sp0[i * 3 + 1] = p0.y + jy;
+      sp0[i * 3 + 2] = p0.z + jz;
+
+      sp1[i * 3] = p1.x + jx;
+      sp1[i * 3 + 1] = p1.y + jy;
+      sp1[i * 3 + 2] = p1.z + jz;
+
+      sp2[i * 3] = p2.x + jx;
+      sp2[i * 3 + 1] = p2.y + jy;
+      sp2[i * 3 + 2] = p2.z + jz;
+
+      spParam[i] = normT;
+      spScale[i] = isAmbient ? 0.45 + hash01(i * 5.9) * 0.8 : 0.65 + hash01(i * 5.9) * 1.15;
+      spSeed[i] = seed;
+      spSpeed[i] = (lorenz.speeds[sampleIdx] + aizawa.speeds[sampleIdx] + halvorsen.speeds[sampleIdx]) / 3;
+    }
+
+    const sGeo = new THREE.BufferGeometry();
+    sGeo.setAttribute("position", new THREE.BufferAttribute(sp0, 3));
+    sGeo.setAttribute("aPos1", new THREE.BufferAttribute(sp1, 3));
+    sGeo.setAttribute("aPos2", new THREE.BufferAttribute(sp2, 3));
+    sGeo.setAttribute("aParam", new THREE.BufferAttribute(spParam, 1));
+    sGeo.setAttribute("aScale", new THREE.BufferAttribute(spScale, 1));
+    sGeo.setAttribute("aSeed", new THREE.BufferAttribute(spSeed, 1));
+    sGeo.setAttribute("aSpeed", new THREE.BufferAttribute(spSpeed, 1));
+
+    return { ribbonGeometry: rGeo, sparkGeometry: sGeo };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      ribbonGeometry.dispose();
+      sparkGeometry.dispose();
+    };
+  }, [ribbonGeometry, sparkGeometry]);
+
+  const ribbonUniforms = useMemo(
     () => ({
       uTime: { value: 0 },
+      uWeights: { value: new THREE.Vector3(1, 0, 0) },
+      uMorphBurst: { value: 0 },
       uScroll: { value: 0 },
-      uPulse: { value: 0 },
-      uOpacity: { value: 1 },
       uPointer: { value: new THREE.Vector2(0, 0) },
+      uOpacity: { value: 1 },
+      uHueOffset: { value: ATTRACTOR_HUE_OFFSETS[0] },
     }),
     []
   );
 
-  const particleUniforms = useMemo(
+  const sparkUniforms = useMemo(
     () => ({
       uTime: { value: 0 },
+      uWeights: { value: new THREE.Vector3(1, 0, 0) },
+      uMorphBurst: { value: 0 },
       uScroll: { value: 0 },
-      uPulse: { value: 0 },
+      uPointer: { value: new THREE.Vector2(0, 0) },
+      uHueOffset: { value: ATTRACTOR_HUE_OFFSETS[0] },
+    }),
+    []
+  );
+
+  const auraUniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uOpacity: { value: 1 },
+      uHueOffset: { value: ATTRACTOR_HUE_OFFSETS[0] },
+      uMorphBurst: { value: 0 },
     }),
     []
   );
@@ -278,38 +713,10 @@ function ContinuousWorldScene({
     []
   );
 
-  const { positions, scales, phases } = useMemo(() => {
-    const count = 1050;
-    const pos = new Float32Array(count * 3);
-    const sc = new Float32Array(count);
-    const ph = new Float32Array(count);
-
-    for (let i = 0; i < count; i++) {
-      const s1 = Math.sin(i * 12.9898) * 43758.5453;
-      const s2 = Math.sin(i * 78.233 + 1.3) * 43758.5453;
-      const s3 = Math.sin(i * 45.164 + 3.7) * 43758.5453;
-      const r1 = s1 - Math.floor(s1);
-      const r2 = s2 - Math.floor(s2);
-      const r3 = s3 - Math.floor(s3);
-
-      const t = (i / count) * Math.PI * 2;
-      const ringRadius = 2.0 + r1 * 1.65;
-      const spreadY = (r2 - 0.5) * 1.9;
-
-      pos[i * 3] = Math.cos(t) * ringRadius;
-      pos[i * 3 + 1] = spreadY + Math.sin(t * 2.0) * 0.4;
-      pos[i * 3 + 2] = Math.sin(t) * ringRadius;
-
-      sc[i] = 0.55 + r3 * 1.35;
-      ph[i] = r2 * Math.PI * 2;
-    }
-    return { positions: pos, scales: sc, phases: ph };
-  }, []);
-
   const isDesktop = viewport.width > 7.0;
-  // Keeps hero sculpture strictly on the right side so left typography is NEVER covered!
+  // Keeps hero sculpture framed crisply on the right so left typography stays 100% legible
   const heroX = isDesktop ? viewport.width * 0.24 : 0;
-  const baseScale = isDesktop ? 0.96 : 0.66;
+  const baseScale = isDesktop ? 0.96 : 0.64;
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -320,39 +727,109 @@ function ContinuousWorldScene({
       THREE.MathUtils.clamp(scrollRef.current, 0, 1),
       1 - Math.exp(-5.5 * dt)
     );
-    pulseRef.current = THREE.MathUtils.lerp(pulseRef.current, 0, 1 - Math.exp(-4.2 * dt));
     smoothPointer.current.lerp(pointerRef.current, 1 - Math.exp(-4.5 * dt));
 
-    const s = smoothScroll.current;
-    const pulse = pulseRef.current;
+    // Fixed-duration timed morphing + seamless click override (zero visual snapping)
+    const m = morphState.current;
+    const startMorphTo = (nextIdx: number, duration: number, burstAmp: number) => {
+      m.activeIdx = nextIdx;
+      m.isTransitioning = true;
+      m.holdElapsed = 0;
+      m.transitionElapsed = 0;
+      m.transitionDuration = duration;
+      m.burstAmplitude = burstAmp;
+      m.startWeights.copy(m.currentWeights);
+      m.endWeights.set(nextIdx === 0 ? 1 : 0, nextIdx === 1 ? 1 : 0, nextIdx === 2 ? 1 : 0);
+      m.startHue = m.currentHue;
+      m.endHue = ATTRACTOR_HUE_OFFSETS[nextIdx];
 
-    // Choreographed 4-chapter journey across page scroll (0 -> 1):
-    // Chapter 1 (0.00 - 0.16): Hero right half, crisp & full prominence
-    // Chapter 2 (0.16 - 0.55): Glides toward center-back, shrouds flare wide, soft dimmed opacity behind cards
-    // Chapter 3 (0.55 - 0.82): Pulls deeper into space while particles expand into slipstream starfield
-    // Chapter 4 (0.82 - 1.00): Topographic wireframe wave horizon rises at the footer
+      window.dispatchEvent(
+        new CustomEvent("portfolio:attractor-change", {
+          detail: { index: nextIdx, durationMs: Math.round(duration * 1000) },
+        })
+      );
+    };
+
+    if (manualTriggerRef.current !== m.lastManualTrigger) {
+      m.lastManualTrigger = manualTriggerRef.current;
+      startMorphTo((m.activeIdx + 1) % 3, CLICK_TRANSITION_SEC, 1.05);
+    } else if (!m.isTransitioning) {
+      m.holdElapsed += dt;
+      if (m.holdElapsed >= HOLD_DURATION_SEC) {
+        startMorphTo((m.activeIdx + 1) % 3, AUTO_TRANSITION_SEC, 0.58);
+      }
+    }
+
+    let burst = 0;
+    if (m.isTransitioning) {
+      m.transitionElapsed += dt;
+      const progress = THREE.MathUtils.clamp(m.transitionElapsed / m.transitionDuration, 0, 1);
+      const eased = easeInOutCubic(progress);
+
+      m.currentWeights.lerpVectors(m.startWeights, m.endWeights, eased);
+      m.currentHue = THREE.MathUtils.lerp(m.startHue, m.endHue, eased);
+      burst = Math.sin(progress * Math.PI) * m.burstAmplitude;
+
+      if (progress >= 1) {
+        m.currentWeights.copy(m.endWeights);
+        m.currentHue = m.endHue;
+        m.isTransitioning = false;
+        m.holdElapsed = 0;
+        burst = 0;
+      }
+    }
+
+    const s = smoothScroll.current;
+
+    // 4-Chapter Scroll Choreography
     const heroBlend = THREE.MathUtils.smoothstep(s, 0.02, 0.22);
     const deepBlend = THREE.MathUtils.smoothstep(s, 0.48, 0.84);
     const waveBlend = THREE.MathUtils.smoothstep(s, 0.72, 0.96);
 
-    const posX = THREE.MathUtils.lerp(heroX, isDesktop ? -heroX * 0.35 : 0, heroBlend) * (1 - deepBlend * 0.5);
-    const posY = Math.sin(t * 0.85) * 0.09 + heroBlend * 0.15 - deepBlend * 0.4;
-    const posZ = -heroBlend * 2.4 - deepBlend * 2.2;
-    const coreOpacity = THREE.MathUtils.lerp(1.0, 0.26, heroBlend) * (1 - waveBlend * 0.7);
-    const dynScale = baseScale * (1 - deepBlend * 0.25 + pulse * 0.07);
+    const posX =
+      THREE.MathUtils.lerp(heroX, isDesktop ? -heroX * 0.28 : 0, heroBlend) *
+      (1 - deepBlend * 0.5);
+    const posY = Math.sin(t * 0.72) * 0.08 + heroBlend * 0.1 - deepBlend * 0.35;
+    const posZ = -heroBlend * 2.6 - deepBlend * 2.2;
+    const sculptureOpacity = THREE.MathUtils.lerp(1.0, 0.26, heroBlend) * (1 - waveBlend * 0.85);
+    const dynScale = baseScale * (1 - deepBlend * 0.2 + burst * 0.05);
 
-    if (coreMatRef.current) {
-      coreMatRef.current.uniforms.uTime.value = t;
-      coreMatRef.current.uniforms.uScroll.value = s;
-      coreMatRef.current.uniforms.uPulse.value = pulse;
-      coreMatRef.current.uniforms.uOpacity.value = Math.max(0.05, coreOpacity);
-      coreMatRef.current.uniforms.uPointer.value.copy(smoothPointer.current);
+    if (rootRef.current) {
+      rootRef.current.position.set(posX, posY, posZ);
+      rootRef.current.scale.setScalar(dynScale);
     }
 
-    if (particleMatRef.current) {
-      particleMatRef.current.uniforms.uTime.value = t;
-      particleMatRef.current.uniforms.uScroll.value = s;
-      particleMatRef.current.uniforms.uPulse.value = pulse;
+    if (ribbonsGroupRef.current) {
+      ribbonsGroupRef.current.rotation.y =
+        t * 0.16 + smoothPointer.current.x * 0.42 + s * Math.PI * 1.25;
+      ribbonsGroupRef.current.rotation.x =
+        0.14 - smoothPointer.current.y * 0.26 + heroBlend * 0.28;
+    }
+
+    if (ribbonMatRef.current) {
+      ribbonMatRef.current.uniforms.uTime.value = t;
+      ribbonMatRef.current.uniforms.uWeights.value.copy(m.currentWeights);
+      ribbonMatRef.current.uniforms.uMorphBurst.value = burst;
+      ribbonMatRef.current.uniforms.uScroll.value = s;
+      ribbonMatRef.current.uniforms.uPointer.value.copy(smoothPointer.current);
+      ribbonMatRef.current.uniforms.uOpacity.value = Math.max(0.01, sculptureOpacity);
+      ribbonMatRef.current.uniforms.uHueOffset.value = m.currentHue;
+    }
+
+    if (sparkMatRef.current) {
+      sparkMatRef.current.uniforms.uTime.value = t;
+      sparkMatRef.current.uniforms.uWeights.value.copy(m.currentWeights);
+      sparkMatRef.current.uniforms.uMorphBurst.value = burst;
+      sparkMatRef.current.uniforms.uScroll.value = s;
+      sparkMatRef.current.uniforms.uPointer.value.copy(smoothPointer.current);
+      sparkMatRef.current.uniforms.uHueOffset.value = m.currentHue;
+    }
+
+    if (auraMatRef.current) {
+      auraMatRef.current.uniforms.uTime.value = t;
+      auraMatRef.current.uniforms.uOpacity.value = Math.max(0.01, sculptureOpacity);
+      auraMatRef.current.uniforms.uHueOffset.value = m.currentHue;
+      auraMatRef.current.uniforms.uMorphBurst.value = burst;
     }
 
     if (waveMatRef.current) {
@@ -364,129 +841,55 @@ function ContinuousWorldScene({
     if (waveMeshRef.current) {
       waveMeshRef.current.position.y = THREE.MathUtils.lerp(-3.4, -1.05, waveBlend);
     }
-
-    if (rootRef.current) {
-      rootRef.current.position.set(posX, posY, posZ);
-      rootRef.current.rotation.y = t * 0.14 + smoothPointer.current.x * 0.35 + s * Math.PI * 1.4;
-      rootRef.current.rotation.x = 0.18 - smoothPointer.current.y * 0.22 + heroBlend * 0.35;
-      rootRef.current.scale.setScalar(dynScale);
-    }
-
-    if (shroud1Ref.current) {
-      shroud1Ref.current.rotation.z = t * 0.32 + s * 3.2;
-      shroud1Ref.current.scale.setScalar(1 + heroBlend * 0.42 + pulse * 0.18);
-    }
-
-    if (shroud2Ref.current) {
-      shroud2Ref.current.rotation.z = -t * 0.24 - s * 2.6;
-      shroud2Ref.current.scale.setScalar(1 + heroBlend * 0.55 + pulse * 0.22);
-    }
-
-    if (shroud3Ref.current) {
-      shroud3Ref.current.rotation.z = t * 0.18 + s * 1.8;
-      shroud3Ref.current.scale.setScalar(1 + heroBlend * 0.38 + pulse * 0.15);
-    }
   });
 
   return (
     <>
       <group ref={rootRef} position={[heroX, 0, 0]}>
-        <mesh>
-          <icosahedronGeometry args={[1.28, 48]} />
+        {/* Soft Volumetric Chromatic Nebula Backdrop behind the attractor */}
+        <mesh position={[0, 0, -1.4]}>
+          <planeGeometry args={[5.8, 5.8]} />
           <shaderMaterial
-            ref={coreMatRef}
-            vertexShader={CORE_VERTEX}
-            fragmentShader={CORE_FRAGMENT}
-            uniforms={coreUniforms}
-            transparent
-          />
-        </mesh>
-
-        <group ref={shroud1Ref} rotation={[0.55, 0.25, 0]}>
-          <mesh>
-            <torusGeometry args={[1.82, 0.055, 24, 96, Math.PI * 0.72]} />
-            <meshPhysicalMaterial
-              color="#111412"
-              metalness={0.94}
-              roughness={0.14}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
-            />
-          </mesh>
-          <mesh rotation={[0, 0, Math.PI]}>
-            <torusGeometry args={[1.82, 0.055, 24, 96, Math.PI * 0.72]} />
-            <meshPhysicalMaterial
-              color="#111412"
-              metalness={0.94}
-              roughness={0.14}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
-            />
-          </mesh>
-          <mesh>
-            <torusGeometry args={[1.88, 0.009, 12, 120]} />
-            <meshBasicMaterial color="#D2FF00" transparent opacity={0.78} />
-          </mesh>
-        </group>
-
-        <group ref={shroud2Ref} rotation={[-0.78, 0.65, 0.4]}>
-          <mesh>
-            <torusGeometry args={[2.16, 0.036, 20, 96, Math.PI * 0.55]} />
-            <meshPhysicalMaterial
-              color="#161A14"
-              metalness={0.92}
-              roughness={0.16}
-              clearcoat={1}
-            />
-          </mesh>
-          <mesh rotation={[0, 0, Math.PI]}>
-            <torusGeometry args={[2.16, 0.036, 20, 96, Math.PI * 0.55]} />
-            <meshPhysicalMaterial
-              color="#161A14"
-              metalness={0.92}
-              roughness={0.16}
-              clearcoat={1}
-            />
-          </mesh>
-          {[0, Math.PI].map((rot, idx) => (
-            <mesh key={idx} position={[Math.cos(rot) * 2.16, Math.sin(rot) * 2.16, 0]}>
-              <sphereGeometry args={[0.06, 20, 20]} />
-              <meshStandardMaterial
-                color="#D2FF00"
-                emissive="#D2FF00"
-                emissiveIntensity={2.5}
-                roughness={0.1}
-              />
-            </mesh>
-          ))}
-        </group>
-
-        <group ref={shroud3Ref} rotation={[Math.PI / 2.3, -0.3, 0]}>
-          <mesh>
-            <torusGeometry args={[2.52, 0.007, 12, 128]} />
-            <meshBasicMaterial color="#A9C632" transparent opacity={0.42} />
-          </mesh>
-        </group>
-
-        <points>
-          <bufferGeometry>
-            <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-            <bufferAttribute attach="attributes-aScale" args={[scales, 1]} />
-            <bufferAttribute attach="attributes-aPhase" args={[phases, 1]} />
-          </bufferGeometry>
-          <shaderMaterial
-            ref={particleMatRef}
-            vertexShader={PARTICLE_VERTEX}
-            fragmentShader={PARTICLE_FRAGMENT}
-            uniforms={particleUniforms}
+            ref={auraMatRef}
+            vertexShader={AURA_VERTEX}
+            fragmentShader={AURA_FRAGMENT}
+            uniforms={auraUniforms}
             transparent
             depthWrite={false}
             blending={THREE.AdditiveBlending}
           />
-        </points>
+        </mesh>
+
+        {/* Rotating Chaos Manifold Group (Ribbons + Velocity Sparks locked together) */}
+        <group ref={ribbonsGroupRef}>
+          <mesh geometry={ribbonGeometry}>
+            <shaderMaterial
+              ref={ribbonMatRef}
+              vertexShader={RIBBON_VERTEX}
+              fragmentShader={RIBBON_FRAGMENT}
+              uniforms={ribbonUniforms}
+              transparent
+              depthWrite={false}
+              side={THREE.DoubleSide}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+
+          <points geometry={sparkGeometry}>
+            <shaderMaterial
+              ref={sparkMatRef}
+              vertexShader={SPARK_VERTEX}
+              fragmentShader={SPARK_FRAGMENT}
+              uniforms={sparkUniforms}
+              transparent
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </points>
+        </group>
       </group>
 
-      {/* Footer 3D Topographic Wireframe Wave Horizon */}
+      {/* Aurora Holographic Topographic Footer Wave Horizon */}
       <mesh ref={waveMeshRef} rotation={[-Math.PI / 2.55, 0, 0]} position={[0, -3.4, -1.5]}>
         <planeGeometry args={[20, 11, 76, 44]} />
         <shaderMaterial
@@ -497,6 +900,7 @@ function ContinuousWorldScene({
           wireframe
           transparent
           depthWrite={false}
+          blending={THREE.AdditiveBlending}
         />
       </mesh>
     </>
@@ -523,7 +927,7 @@ class WorldErrorBoundary extends Component<
 export function ContinuousWorldCanvas() {
   const scrollRef = useRef(0);
   const pointerRef = useRef(new THREE.Vector2(0, 0));
-  const pulseRef = useRef(0);
+  const manualTriggerRef = useRef(0);
 
   useEffect(() => {
     const onScroll = () => {
@@ -537,7 +941,7 @@ export function ContinuousWorldCanvas() {
       );
     };
     const onPulse = () => {
-      pulseRef.current = 1.15;
+      manualTriggerRef.current += 1;
     };
 
     onScroll();
@@ -557,46 +961,14 @@ export function ContinuousWorldCanvas() {
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0.15, 6.4], fov: 40, near: 0.1, far: 60 }}
+          camera={{ position: [0, 0.1, 6.8], fov: 40, near: 0.1, far: 60 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         >
           <Suspense fallback={null}>
-            <ambientLight intensity={0.35} />
-            <directionalLight position={[5, 6, 5]} intensity={1.8} color="#f5f8f0" />
-            <directionalLight position={[-5, 1, -2]} intensity={2.5} color="#D2FF00" />
-            <pointLight position={[2, -3, 3]} intensity={1.4} color="#A9C632" distance={12} />
-
-            <Environment resolution={256}>
-              <Lightformer
-                form="rect"
-                intensity={3.0}
-                position={[0, 6, 3]}
-                rotation={[Math.PI / 2, 0, 0]}
-                scale={[10, 2.2, 1]}
-                color="#ffffff"
-              />
-              <Lightformer
-                form="rect"
-                intensity={3.6}
-                position={[-6, 1.5, -1]}
-                rotation={[0, Math.PI / 2, 0]}
-                scale={[7, 1.8, 1]}
-                color="#D2FF00"
-              />
-              <Lightformer
-                form="ring"
-                intensity={1.8}
-                position={[5, -2, 3]}
-                rotation={[0, -Math.PI / 3, 0]}
-                scale={4.5}
-                color="#c8db9e"
-              />
-            </Environment>
-
             <ContinuousWorldScene
               scrollRef={scrollRef}
               pointerRef={pointerRef}
-              pulseRef={pulseRef}
+              manualTriggerRef={manualTriggerRef}
             />
           </Suspense>
         </Canvas>

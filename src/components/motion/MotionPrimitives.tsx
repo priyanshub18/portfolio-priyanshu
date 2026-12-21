@@ -72,8 +72,8 @@ export function VelocityMarquee({
     <div
       className={`relative z-20 overflow-hidden border-y py-3.5 select-none ${
         accent
-          ? "border-[#D2FF00] bg-[#D2FF00] text-[#090A0B]"
-          : "border-white/12 bg-[#111315] text-white"
+          ? "bg-aurora-bar border-white/20 text-[#07080D]"
+          : "border-white/12 bg-[#0E1019] text-white"
       }`}
     >
       <div className="animate-marquee flex w-max items-center gap-10 whitespace-nowrap">
@@ -84,7 +84,7 @@ export function VelocityMarquee({
             </span>
             <span
               className={`h-2 w-2 rotate-45 ${
-                accent ? "bg-[#090A0B]" : "bg-[#D2FF00]"
+                accent ? "bg-[#07080D]" : "bg-[#00F5FF]"
               }`}
             />
           </div>

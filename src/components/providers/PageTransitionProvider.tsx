@@ -98,20 +98,26 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   return (
     <PageTransitionContext.Provider value={{ navigateWithTransition }}>
       {children}
-      {/* 5-Blade Signal Lime Route Transition Curtain */}
+      {/* 5-Blade Aurora Spectrum Route Transition Curtain */}
       <div
         ref={overlayRef}
         aria-hidden="true"
         style={{ visibility: "hidden", pointerEvents: "none" }}
         className="fixed inset-0 z-[140] grid grid-cols-5 overflow-hidden"
       >
-        {Array.from({ length: 5 }).map((_, i) => (
+        {["#3B28FF", "#00F5FF", "#D2FF00", "#FF9E00", "#FF1E8A"].map((edgeColor, i) => (
           <div
             key={i}
-            className="pt-blade relative h-full w-full border-r border-white/[0.04] bg-[#090A0B] last:border-r-0"
+            className="pt-blade relative h-full w-full border-r border-white/[0.04] bg-[#07080D] last:border-r-0"
           >
-            <div className="absolute top-0 right-0 left-0 h-1 bg-[#D2FF00]" />
-            <div className="absolute right-0 bottom-0 left-0 h-1 bg-[#D2FF00]" />
+            <div
+              className="absolute top-0 right-0 left-0 h-1"
+              style={{ backgroundColor: edgeColor }}
+            />
+            <div
+              className="absolute right-0 bottom-0 left-0 h-1"
+              style={{ backgroundColor: edgeColor }}
+            />
           </div>
         ))}
       </div>

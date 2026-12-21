@@ -183,12 +183,12 @@ export function InteractiveTerminal() {
       <div className="mx-auto max-w-[1380px] px-6 md:px-10">
         <div className="term-reveal mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#D2FF00]">
+            <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#00F5FF]">
               05 // INTERACTIVE DEV CONSOLE
             </p>
             <h2 className="mt-3 font-display text-5xl leading-[0.88] font-extrabold text-white uppercase md:text-6xl">
               QUERY THE{" "}
-              <span className="font-editorial font-normal text-[#D2FF00] lowercase">
+              <span className="font-editorial text-aurora-cool font-normal lowercase">
                 profile
               </span>{" "}
               DIRECTLY.
@@ -196,36 +196,48 @@ export function InteractiveTerminal() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {QUICK_COMMANDS.map((cmd) => (
-              <button
-                key={cmd}
-                type="button"
-                onClick={() => runCommand(cmd)}
-                className="border border-white/15 bg-[#111316] px-3 py-1.5 font-mono text-xs font-medium text-[#D2FF00] transition-all hover:-translate-y-0.5 hover:border-[#D2FF00] hover:bg-[#D2FF00] hover:text-[#090A0B]"
-              >
-                {`$ ${cmd}`}
-              </button>
-            ))}
+            {QUICK_COMMANDS.map((cmd, idx) => {
+              const chipColors = [
+                "text-[#00F5FF] hover:border-[#00F5FF] hover:bg-[#00F5FF] hover:text-[#07080D]",
+                "text-[#A855F7] hover:border-[#A855F7] hover:bg-[#A855F7] hover:text-white",
+                "text-[#FF1E8A] hover:border-[#FF1E8A] hover:bg-[#FF1E8A] hover:text-white",
+                "text-[#FF9E00] hover:border-[#FF9E00] hover:bg-[#FF9E00] hover:text-[#07080D]",
+                "text-[#D2FF00] hover:border-[#D2FF00] hover:bg-[#D2FF00] hover:text-[#07080D]",
+                "text-[#00F5FF] hover:border-[#00F5FF] hover:bg-[#00F5FF] hover:text-[#07080D]",
+              ];
+              return (
+                <button
+                  key={cmd}
+                  type="button"
+                  onClick={() => runCommand(cmd)}
+                  className={`border border-white/15 bg-[#0E1019] px-3 py-1.5 font-mono text-xs font-medium transition-all hover:-translate-y-0.5 ${
+                    chipColors[idx % chipColors.length]
+                  }`}
+                >
+                  {`$ ${cmd}`}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Terminal Window */}
-        <div className="term-reveal overflow-hidden border border-white/15 bg-[#0C0E0F] shadow-2xl">
+        <div className="term-reveal overflow-hidden border border-white/15 bg-[#0A0C14] shadow-2xl">
           {/* Window Chrome */}
-          <div className="flex items-center justify-between border-b border-white/12 bg-[#131618] px-5 py-3">
+          <div className="flex items-center justify-between border-b border-white/12 bg-[#111422] px-5 py-3">
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#D2FF00]" />
-              <span className="ml-3 inline-flex items-center gap-2 font-mono text-xs text-[#C5CBC0]">
-                <TerminalIcon className="h-3.5 w-3.5 text-[#D2FF00]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#FF1E8A]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#FF9E00]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#00F5FF]" />
+              <span className="ml-3 inline-flex items-center gap-2 font-mono text-xs text-[#C8CEE0]">
+                <TerminalIcon className="h-3.5 w-3.5 text-[#00F5FF]" />
                 <span>priyanshu@nitj — zsh</span>
               </span>
             </div>
             <button
               type="button"
               onClick={() => runCommand("clear")}
-              className="font-mono text-[10px] tracking-[0.18em] text-[#989E95] transition-colors hover:text-[#D2FF00]"
+              className="font-mono text-[10px] tracking-[0.18em] text-[#949BB0] transition-colors hover:text-[#00F5FF]"
             >
               CLEAR
             </button>
@@ -240,7 +252,7 @@ export function InteractiveTerminal() {
             {history.map((entry) => (
               <div key={entry.id}>
                 <div className="flex items-center gap-2 text-white">
-                  <span className="font-bold text-[#D2FF00]">priyanshu@nitj:~$</span>
+                  <span className="font-bold text-[#00F5FF]">priyanshu@nitj:~$</span>
                   <span>{entry.command}</span>
                 </div>
                 <div className="mt-2 space-y-1 pl-4">
@@ -250,7 +262,7 @@ export function InteractiveTerminal() {
                       className={
                         entry.accent && i === 0
                           ? "font-semibold text-[#D2FF00]"
-                          : "text-[#D8DDD4]"
+                          : "text-[#D8DCE8]"
                       }
                     >
                       {line}
@@ -268,14 +280,14 @@ export function InteractiveTerminal() {
               }}
               className="flex items-center gap-2 pt-1"
             >
-              <span className="shrink-0 font-bold text-[#D2FF00]">priyanshu@nitj:~$</span>
+              <span className="shrink-0 font-bold text-[#00F5FF]">priyanshu@nitj:~$</span>
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="type 'help', 'internships', 'sudo hire'..."
                 aria-label="Terminal command input"
-                className="w-full bg-transparent text-white placeholder-[#5F665D] focus:outline-none"
+                className="w-full bg-transparent text-white placeholder-[#5F667C] focus:outline-none"
               />
             </form>
           </div>

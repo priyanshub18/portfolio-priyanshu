@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${barlowCondensed.variable} ${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#090A0B] text-white selection:bg-[#D2FF00] selection:text-[#090A0B]">
+      <body className="min-h-full bg-[#07080D] text-white selection:bg-[#00F5FF] selection:text-[#07080D]">
         <PortfolioProvider>
           <PageTransitionProvider>
             <SmoothScrollProvider>
