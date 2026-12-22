@@ -373,3 +373,8 @@ html[data-theme="light"] .btn-wipe:hover span,
 html[data-theme="light"] .btn-wipe:hover svg {
   color: #d2ff00 !important;
 }
+
+/* Pure clean reading surface in Simple / Professional mode */
+html[data-view="professional"] .grain-overlay {
+  display: none !important;
+}

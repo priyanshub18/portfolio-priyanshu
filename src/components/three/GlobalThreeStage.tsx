@@ -3,6 +3,7 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
+import { usePortfolio } from "@/components/providers/PortfolioProvider";
 
 const ContinuousWorldCanvas = dynamic(
   () =>
@@ -12,6 +13,7 @@ const ContinuousWorldCanvas = dynamic(
 
 export function GlobalThreeStage() {
   const pathname = usePathname();
-  if (pathname !== "/") return null;
+  const { viewMode } = usePortfolio();
+  if (pathname !== "/" || viewMode === "professional") return null;
   return <ContinuousWorldCanvas />;
 }

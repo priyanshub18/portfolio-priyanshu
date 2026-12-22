@@ -4,7 +4,8 @@ import React from "react";
 import { usePortfolio } from "@/components/providers/PortfolioProvider";
 
 export function TopographicBg({ className = "" }: { className?: string }) {
-  const { theme } = usePortfolio();
+  const { theme, viewMode } = usePortfolio();
+  if (viewMode === "professional") return null;
   const isLight = theme === "light";
 
   return (

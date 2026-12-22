@@ -5,14 +5,17 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { usePortfolio } from "@/components/providers/PortfolioProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { viewMode } = usePortfolio();
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    if (viewMode === "professional") return;
     const lenis = new Lenis({
       duration: 1.12,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -37,7 +40,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [viewMode]);
 
   useEffect(() => {
     if (lenisRef.current) {

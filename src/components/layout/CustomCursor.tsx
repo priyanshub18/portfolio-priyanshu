@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { usePortfolio } from "@/components/providers/PortfolioProvider";
 
 export function CustomCursor() {
+  const { viewMode } = usePortfolio();
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || viewMode === "professional") return;
     const isCoarse = window.matchMedia("(pointer: coarse)").matches;
     if (isCoarse) return;
 
@@ -53,7 +55,9 @@ export function CustomCursor() {
       document.removeEventListener("mouseleave", onLeave);
       window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [viewMode]);
+
+  if (viewMode === "professional") return null;
 
   return (
     <div

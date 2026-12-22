@@ -34,7 +34,7 @@ export function CommandPalette() {
 
 function CommandPaletteDialog() {
   const { navigateWithTransition } = usePageTransition();
-  const { setCmdOpen, showToast, theme, toggleTheme } = usePortfolio();
+  const { setCmdOpen, showToast, theme, toggleTheme, viewMode, toggleViewMode } = usePortfolio();
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -98,6 +98,20 @@ function CommandPaletteDialog() {
         run: () => go(`/projects/${p.slug}`),
       })),
       {
+        id: "act-view-mode",
+        group: "ACTIONS",
+        label:
+          viewMode === "interactive"
+            ? "Switch to Simple / Professional Mode"
+            : "Switch to Interactive 3D Mode",
+        hint: "View",
+        icon: "action",
+        run: () => {
+          setCmdOpen(false);
+          toggleViewMode();
+        },
+      },
+      {
         id: "act-theme",
         group: "ACTIONS",
         label: theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode",
@@ -132,7 +146,7 @@ function CommandPaletteDialog() {
         },
       },
     ];
-  }, [navigateWithTransition, setCmdOpen, showToast, theme, toggleTheme]);
+  }, [navigateWithTransition, setCmdOpen, showToast, theme, toggleTheme, viewMode, toggleViewMode]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

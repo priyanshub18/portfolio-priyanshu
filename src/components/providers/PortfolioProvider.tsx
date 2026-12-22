@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { flushSync } from "react-dom";
 
 export type ThemeMode = "dark" | "light";
+export type ViewMode = "interactive" | "professional";
 
 interface PortfolioContextValue {
   cmdOpen: boolean;
@@ -12,11 +13,15 @@ interface PortfolioContextValue {
   showToast: (message: string) => void;
   theme: ThemeMode;
   toggleTheme: (origin?: { x: number; y: number }) => void;
+  viewMode: ViewMode;
+  setViewMode: (mode: ViewMode) => void;
+  toggleViewMode: () => void;
 }
 
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 
 const THEME_STORAGE_KEY = "portfolio-theme";
+const VIEW_MODE_STORAGE_KEY = "portfolio-view-mode";
 
 function spawnRippleFrontier(x: number, y: number, radius: number, nextTheme: ThemeMode) {
   if (typeof document === "undefined") return;
@@ -60,15 +65,41 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>("light");
+  const [viewMode, setViewModeState] = useState<ViewMode>("interactive");
 
-  // Sync initial theme from DOM attribute set by the pre-hydration inline script
+  // Sync initial theme and viewMode from DOM / localStorage
   useEffect(() => {
     const attr = document.documentElement.getAttribute("data-theme");
-    if (attr === "light" || attr === "dark") {
-      const raf = requestAnimationFrame(() => setTheme(attr));
-      return () => cancelAnimationFrame(raf);
-    }
+    let savedMode: ViewMode | null = null;
+    try {
+      const raw = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+      if (raw === "professional" || raw === "interactive") {
+        savedMode = raw;
+      }
+    } catch {}
+
+    const raf = requestAnimationFrame(() => {
+      if (attr === "light" || attr === "dark") setTheme(attr);
+      if (savedMode) {
+        document.documentElement.setAttribute("data-view", savedMode);
+        setViewModeState(savedMode);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
   }, []);
+
+  const setViewMode = useCallback((mode: ViewMode) => {
+    document.documentElement.setAttribute("data-view", mode);
+    try {
+      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+    } catch {}
+    setViewModeState(mode);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
+  const toggleViewMode = useCallback(() => {
+    setViewMode(viewMode === "interactive" ? "professional" : "interactive");
+  }, [viewMode, setViewMode]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -162,6 +193,9 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
         showToast,
         theme,
         toggleTheme,
+        viewMode,
+        setViewMode,
+        toggleViewMode,
       }}
     >
       {children}

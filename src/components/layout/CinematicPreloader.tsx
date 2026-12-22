@@ -17,7 +17,11 @@ export function CinematicPreloader() {
     if (typeof window === "undefined") return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    let isProSaved = false;
+    try {
+      isProSaved = window.localStorage.getItem("portfolio-view-mode") === "professional";
+    } catch {}
+    if (reduced || isProSaved) {
       const raf = requestAnimationFrame(() => {
         setDone(true);
         window.dispatchEvent(new CustomEvent("portfolio:preloader-done"));
