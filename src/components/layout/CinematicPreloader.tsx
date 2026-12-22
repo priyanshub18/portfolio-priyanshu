@@ -141,7 +141,7 @@ export function CinematicPreloader() {
         {/* Center Sweeping Progress Rail */}
         <div className="mx-auto w-full max-w-5xl">
           <div className="mb-3 flex items-center justify-between font-mono text-[11px] tracking-[0.22em] text-[#989E95]">
-            <span>YC S26 • AMERICAN EXPRESS • NIT JALANDHAR</span>
+            <span>DECAWORK AI (YC S26) • AMERICAN EXPRESS • INTERACT AI • EXAMATE</span>
             <span>BACKEND &amp; AI SYSTEMS</span>
           </div>
           <div className="h-[3px] w-full overflow-hidden bg-white/10">

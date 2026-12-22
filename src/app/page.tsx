@@ -4,9 +4,8 @@ import { KineticStatement } from "@/components/sections/KineticStatement";
 import { ProjectsTrack } from "@/components/sections/ProjectsTrack";
 import { LiveTelemetrySection } from "@/components/sections/LiveTelemetrySection";
 import { StackMatrix } from "@/components/sections/StackMatrix";
-import { AskPriyanshuBar } from "@/components/sections/AskPriyanshuBar";
-import { InteractiveTerminal } from "@/components/sections/InteractiveTerminal";
 import { ContactFooter } from "@/components/sections/ContactFooter";
+import { FloatingAIDock } from "@/components/ai/FloatingAIDock";
 import { VelocityMarquee } from "@/components/motion/MotionPrimitives";
 
 export default function HomePage() {
@@ -20,8 +19,8 @@ export default function HomePage() {
           "AMERICAN EXPRESS",
           "INTERACT AI",
           "EXAMATE",
-          "GATE 2026 AIR 1129",
-          "NIT JALANDHAR RANK 02",
+          "LLM AGENT GATEWAYS",
+          "$2.8M AMEX IMPACT",
         ]}
       />
       <ExperienceSection />
@@ -29,9 +28,8 @@ export default function HomePage() {
       <ProjectsTrack />
       <LiveTelemetrySection />
       <StackMatrix />
-      <AskPriyanshuBar />
-      <InteractiveTerminal />
       <ContactFooter />
+      <FloatingAIDock />
     </main>
   );
 }

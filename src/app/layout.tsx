@@ -44,7 +44,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Priyanshu Bhardwaj — Backend Engineer & AI Systems",
   description:
-    "Backend Engineer & AI Systems developer — 4x Intern (Decawork AI YC S26, American Express, Interact AI, Examate), NIT Jalandhar CSE (9.52 CGPA, GATE 2026 AIR 1129).",
+    "Backend Engineer & AI Systems developer — 4x Production Intern across Decawork AI (YC S26), American Express, Interact AI, and Examate.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

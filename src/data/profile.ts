@@ -17,7 +17,7 @@ export const PROFILE = {
   badge: "BACKEND & AI SYSTEMS • 4× INTERN (YC S26 & AMEX)",
   role: "Backend Engineer & AI Systems Developer",
   shortBio:
-    "CS @ NIT Jalandhar (9.52 CGPA, Rank 2/1,200). Building LLM agent gateways, async AI pipelines, and low-latency backend infrastructure.",
+    "4× Production Intern across Decawork AI (YC S26), American Express, Interact AI & Examate. Building LLM agent gateways, async AI pipelines, and low-latency backend systems.",
   location: "India // IST",
   email: "priyanshubhardwaj658@gmail.com",
   phone: "+91-8954319014",
@@ -37,28 +37,28 @@ export const PROFILE = {
   ],
   achievements: [
     {
-      rank: "AIR 1129",
-      title: "GATE 2026 (CSE)",
-      detail: "Top 0.6% among 200,000+ candidates",
+      rank: "YC S26",
+      title: "Founding Engineer Intern",
+      detail: "LLM agent gateway, WorkOS SSO & <10s kill-switch @ Decawork AI",
       year: "2026",
     },
     {
-      rank: "RANK 02",
-      title: "NIT Jalandhar — 9.52 CGPA",
-      detail: "9.96 SGPA in 3rd & 4th sem (top 0.2% of 1,200)",
+      rank: "$2.8M",
+      title: "American Express Impact",
+      detail: "60+ credit underwriting rules across Japan, Canada & Mexico",
+      year: "2026",
+    },
+    {
+      rank: "1ST / TOP 10",
+      title: "CodeStorm & HackMol 6.0",
+      detail: "1st Place GDSC CodeStorm & Top 10 of 250+ teams nationally",
       year: "2025",
     },
     {
-      rank: "TOP 10",
-      title: "HackMol 6.0 National Hackathon",
-      detail: "250+ competing teams, NIT Jalandhar",
-      year: "2025",
-    },
-    {
-      rank: "1ST PLACE",
-      title: "CodeStorm — GDSC Coding Comp",
-      detail: "NIT Jalandhar",
-      year: "2024",
+      rank: "9.52 CGPA",
+      title: "B.Tech CSE — NIT Jalandhar",
+      detail: "Academic Rank 2 • GATE 2026 AIR 1129",
+      year: "2023–27",
     },
   ] satisfies AchievementItem[],
   skills: [

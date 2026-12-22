@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { PROJECTS } from "@/data/projects";
 import { MagneticWrap } from "@/components/motion/MotionPrimitives";
+import type { AINavigateEventDetail } from "@/lib/ai-navigation";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -155,10 +156,31 @@ function VibeRoomLiveVisual() {
 
 export function ProjectsTrack() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [aiSpotlight, setAiSpotlight] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
   const active = PROJECTS[activeIdx];
+
+  useEffect(() => {
+    let timer: number | undefined;
+    const onAINavigate = (e: Event) => {
+      const detail = (e as CustomEvent<AINavigateEventDetail>).detail;
+      if (!detail || detail.sectionId !== "projects") return;
+      if (detail.itemSlug) {
+        const idx = PROJECTS.findIndex((p) => p.slug === detail.itemSlug);
+        if (idx !== -1) setActiveIdx(idx);
+      }
+      setAiSpotlight(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setAiSpotlight(false), 3600);
+    };
+    window.addEventListener("portfolio:ai-navigate", onAINavigate);
+    return () => {
+      window.removeEventListener("portfolio:ai-navigate", onAINavigate);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -276,7 +298,11 @@ export function ProjectsTrack() {
           <div
             ref={stageRef}
             onMouseMove={handleMouseMove}
-            className="proj-reveal group relative flex flex-col justify-between overflow-hidden border border-white/15 bg-[#111415]/95 p-7 backdrop-blur-md md:p-9 lg:col-span-7"
+            className={`proj-reveal group relative flex flex-col justify-between overflow-hidden border bg-[#111415]/95 p-7 backdrop-blur-md transition-all duration-500 md:p-9 lg:col-span-7 ${
+              aiSpotlight
+                ? "border-[#D2FF00] shadow-[0_0_55px_-12px_rgba(210,255,0,0.42)]"
+                : "border-white/15"
+            }`}
           >
             <div
               aria-hidden="true"

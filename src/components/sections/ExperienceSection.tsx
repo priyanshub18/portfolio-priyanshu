@@ -7,15 +7,37 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, MapPin, Sparkles, Terminal } from "lucide-react";
 import { EXPERIENCES } from "@/data/experience";
 import { MagneticWrap } from "@/components/motion/MotionPrimitives";
+import type { AINavigateEventDetail } from "@/lib/ai-navigation";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function ExperienceSection() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [aiSpotlight, setAiSpotlight] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
   const active = EXPERIENCES[activeIdx];
+
+  useEffect(() => {
+    let timer: number | undefined;
+    const onAINavigate = (e: Event) => {
+      const detail = (e as CustomEvent<AINavigateEventDetail>).detail;
+      if (!detail || detail.sectionId !== "experience") return;
+      if (detail.itemSlug) {
+        const idx = EXPERIENCES.findIndex((exp) => exp.slug === detail.itemSlug);
+        if (idx !== -1) setActiveIdx(idx);
+      }
+      setAiSpotlight(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setAiSpotlight(false), 3600);
+    };
+    window.addEventListener("portfolio:ai-navigate", onAINavigate);
+    return () => {
+      window.removeEventListener("portfolio:ai-navigate", onAINavigate);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -123,33 +145,29 @@ export function ExperienceSection() {
                   type="button"
                   onClick={() => setActiveIdx(idx)}
                   data-cursor="INSPECT"
-                  className={`exp-reveal group relative flex flex-col justify-between overflow-hidden border p-6 text-left transition-all duration-300 ${
-                    isSelected
+                  className={`exp-reveal group relative flex flex-col justify-between overflow-hidden border p-6 text-left transition-all duration-300 ${isSelected
                       ? "lime-glow border-[#D2FF00] bg-[#161B12] translate-x-1"
                       : "border-white/12 bg-[#111315]/90 hover:translate-x-1.5 hover:border-white/35 hover:bg-[#16191C]"
-                  }`}
+                    }`}
                 >
                   <span
-                    className={`absolute top-0 bottom-0 left-0 w-1.5 transition-all duration-300 ${
-                      isSelected ? "bg-[#D2FF00]" : "bg-transparent group-hover:bg-[#D2FF00]/45"
-                    }`}
+                    className={`absolute top-0 bottom-0 left-0 w-1.5 transition-all duration-300 ${isSelected ? "bg-[#D2FF00]" : "bg-transparent group-hover:bg-[#D2FF00]/45"
+                      }`}
                   />
 
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                       <span
-                        className={`font-mono text-xs font-bold ${
-                          isSelected ? "text-[#D2FF00]" : "text-[#989E95]"
-                        }`}
+                        className={`font-mono text-xs font-bold ${isSelected ? "text-[#D2FF00]" : "text-[#989E95]"
+                          }`}
                       >
                         {exp.index}
                       </span>
                       <span
-                        className={`px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.16em] ${
-                          isSelected
+                        className={`px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.16em] ${isSelected
                             ? "bg-[#D2FF00] text-[#090A0B]"
                             : "border border-white/12 bg-[#090A0B] text-[#B8BEB4]"
-                        }`}
+                          }`}
                       >
                         {exp.companyTag}
                       </span>
@@ -183,7 +201,11 @@ export function ExperienceSection() {
           <div
             ref={stageRef}
             onMouseMove={handleStageMouseMove}
-            className="exp-reveal group relative flex flex-col justify-between overflow-hidden border border-white/15 bg-[#111415]/95 p-7 backdrop-blur-md md:p-9 lg:col-span-7"
+            className={`exp-reveal group relative flex flex-col justify-between overflow-hidden border bg-[#111415]/95 p-7 backdrop-blur-md transition-all duration-500 md:p-9 lg:col-span-7 ${
+              aiSpotlight
+                ? "border-[#D2FF00] shadow-[0_0_55px_-12px_rgba(210,255,0,0.42)]"
+                : "border-white/15"
+            }`}
           >
             {/* Dynamic Mouse-Tracked Spotlight Glow */}
             <div

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { TransitionLink } from "@/components/layout/TransitionLink";
-import { FileText, Terminal } from "lucide-react";
+import { FileText, Sparkles, Terminal } from "lucide-react";
 import { usePortfolio } from "@/components/providers/PortfolioProvider";
 import { PROFILE } from "@/data/profile";
 
@@ -50,12 +50,20 @@ export function TelemetryNavbar() {
         </TransitionLink>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("portfolio:focus-ai"))}
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#D2FF00] transition-opacity hover:opacity-80"
+          >
+            <Sparkles className="h-3 w-3" />
+            <span>ASK AI</span>
+          </button>
           {[
             { label: "01. EXPERIENCE", href: "/#experience" },
             { label: "02. PROJECTS", href: "/#projects" },
             { label: "03. TELEMETRY", href: "/#telemetry" },
             { label: "04. STACK", href: "/#stack" },
-            { label: "05. ASK AI", href: "/#ask" },
+            { label: "05. CONTACT", href: "/#contact" },
           ].map((link) => (
             <TransitionLink
               key={link.href}

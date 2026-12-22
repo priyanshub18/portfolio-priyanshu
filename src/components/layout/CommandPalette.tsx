@@ -71,12 +71,15 @@ function CommandPaletteDialog() {
         run: () => go("/#stack"),
       },
       {
-        id: "nav-term",
+        id: "nav-ask",
         group: "NAVIGATION",
-        label: "04 // Interactive Dev Terminal",
-        hint: "Shell",
+        label: "04 // Ask About My Work",
+        hint: "Press /",
         icon: "nav",
-        run: () => go("/#terminal"),
+        run: () => {
+          setCmdOpen(false);
+          window.dispatchEvent(new CustomEvent("portfolio:focus-ai"));
+        },
       },
       ...EXPERIENCES.map((e) => ({
         id: `exp-${e.slug}`,

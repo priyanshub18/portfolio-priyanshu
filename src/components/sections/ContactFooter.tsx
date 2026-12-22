@@ -73,7 +73,7 @@ export function ContactFooter() {
     <footer
       id="contact"
       ref={footerRef}
-      className="relative z-10 overflow-hidden border-t border-white/15 bg-[#0B0F0A]/75 pt-24 pb-12 backdrop-blur-[2px]"
+      className="relative z-10 overflow-hidden border-t border-white/15 bg-[#0B0F0A]/75 pt-24 pb-28 backdrop-blur-[2px]"
     >
       <div
         aria-hidden="true"

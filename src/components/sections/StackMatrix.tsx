@@ -91,7 +91,7 @@ function HolographicPassCard({ ach, index }: { ach: AchievementItem; index: numb
           ))}
         </div>
         <span className="font-mono text-[9px] tracking-[0.22em] text-[#989E95]">
-          {`NITJ-27-0${index + 1}`}
+          {`PB-2026-0${index + 1}`}
         </span>
       </div>
     </div>

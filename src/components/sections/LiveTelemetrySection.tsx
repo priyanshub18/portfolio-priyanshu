@@ -300,9 +300,9 @@ export function LiveTelemetrySection() {
             </div>
 
             <div className="mt-8 border-t border-white/10 pt-4 font-mono text-[11px] leading-relaxed text-[#C5CBC0]">
-              Competitive programming foundation backed by{" "}
-              <span className="font-bold text-[#D2FF00]">GATE 2026 AIR 1129</span> (top 0.6%) &amp;{" "}
-              <span className="font-bold text-white">1st Place CodeStorm</span>.
+              Systems &amp; algorithmic problem solving applied across production internships at{" "}
+              <span className="font-bold text-[#D2FF00]">Decawork AI (YC S26)</span> &amp;{" "}
+              <span className="font-bold text-white">American Express</span>.
             </div>
           </div>
         </div>
