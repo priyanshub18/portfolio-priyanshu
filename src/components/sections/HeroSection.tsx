@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDownRight, ArrowUpRight, FileText, Loader2, Sparkles } from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import { EXPERIENCES } from "@/data/experience";
 import {
   type AIAskResponse,
   broadcastAIAnswer,
@@ -231,7 +233,7 @@ export function HeroSection() {
                   type="button"
                   disabled={loading}
                   onClick={() => askAndLand(item.query)}
-                  className={`rounded-full border px-3 py-1.5 font-mono text-[10px] tracking-[0.06em] transition-all disabled:opacity-50 ${
+                  className={`rounded-full border px-3 py-1.5 font-mono text-[10px] tracking-[0.06em] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] disabled:opacity-50 ${
                     i === 0
                       ? "border-[#D2FF00]/45 bg-[#D2FF00]/12 font-semibold text-[#D2FF00] hover:bg-[#D2FF00] hover:text-[#090A0B]"
                       : "border-white/12 bg-white/[0.03] text-[#D4D8D0] hover:border-[#D2FF00]/60 hover:bg-[#D2FF00]/10 hover:text-white"
@@ -279,9 +281,49 @@ export function HeroSection() {
         />
       </div>
 
-      {/* Bottom Telemetry Line */}
-      <div className="hero-fade-in relative z-10 mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-4 border-t border-white/15 px-6 pt-5 font-mono text-xs tracking-[0.2em] text-[#C5CBC0] md:px-10">
-        <span>DECAWORK AI (YC S26) • AMERICAN EXPRESS • INTERACT AI • EXAMATE</span>
+      {/* Bottom Telemetry Strip with Official Company Logos (click any to jump) */}
+      <div className="hero-fade-in relative z-10 mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-4 border-t border-white/15 px-6 pt-5 font-mono text-xs tracking-[0.18em] text-[#C5CBC0] md:px-10">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {EXPERIENCES.map((exp) => (
+            <button
+              key={exp.slug}
+              type="button"
+              onClick={() =>
+                navigateToAIDestination({
+                  sectionId: "experience",
+                  itemSlug: exp.slug,
+                  label: exp.company,
+                })
+              }
+              className="group inline-flex items-center gap-2 text-left transition-all duration-200 hover:-translate-y-0.5 hover:text-[#D2FF00]"
+            >
+              <span
+                data-keep-dark={exp.logoSurface === "dark" ? "true" : undefined}
+                className={`flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded border ${
+                  exp.logoSurface === "light"
+                    ? "border-white/25 bg-[#F4F6FB] p-0.5"
+                    : exp.logoSurface === "brand"
+                      ? "border-white/20 bg-[#006FCF]"
+                      : "border-white/15 bg-[#090A0B]"
+                }`}
+              >
+                <Image
+                  src={exp.logoUrl}
+                  alt={`${exp.company} logo`}
+                  width={20}
+                  height={20}
+                  unoptimized
+                  className={`h-full w-full ${
+                    exp.logoSurface === "light" ? "object-contain" : "object-cover"
+                  }`}
+                />
+              </span>
+              <span className="uppercase">
+                {exp.slug === "decawork-ai-yc-s26" ? "DECAWORK AI (YC S26)" : exp.company}
+              </span>
+            </button>
+          ))}
+        </div>
         <span className="font-semibold text-[#D2FF00]">4× PRODUCTION INTERN • SCROLL ↓</span>
       </div>
     </section>

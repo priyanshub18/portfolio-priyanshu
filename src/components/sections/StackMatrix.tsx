@@ -106,14 +106,18 @@ export function StackMatrix() {
     if (!el) return;
 
     const ctx = gsap.context(() => {
+      // 3D Perspective Collectible Card Deal for the 4 Holographic Passes
       gsap.fromTo(
         ".ach-card",
-        { y: 46, opacity: 0 },
+        { y: 54, opacity: 0, rotateY: -16, rotateX: 10, scale: 0.94 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.85,
-          stagger: 0.1,
+          rotateY: 0,
+          rotateX: 0,
+          scale: 1,
+          duration: 0.95,
+          stagger: 0.11,
           ease: "power4.out",
           clearProps: "transform",
           scrollTrigger: {
@@ -124,23 +128,54 @@ export function StackMatrix() {
         }
       );
 
-      gsap.fromTo(
-        ".skill-row",
-        { x: -28, opacity: 0 },
-        {
-          x: 0,
-          opacity: 1,
-          duration: 0.7,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform",
+      // Self-drawing hairline dividers + springy wave of skill pills per row
+      const rows = el.querySelectorAll(".skill-row");
+      rows.forEach((row, idx) => {
+        const line = row.querySelector(".skill-divider");
+        const pills = row.querySelectorAll(".skill-pill");
+        const label = row.querySelector(".skill-label");
+
+        const tl = gsap.timeline({
           scrollTrigger: {
-            trigger: ".skills-list",
-            start: "top 84%",
+            trigger: row,
+            start: "top 88%",
             once: true,
           },
+        });
+
+        if (line) {
+          tl.fromTo(
+            line,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.75, ease: "expo.out" },
+            idx * 0.04
+          );
         }
-      );
+        if (label) {
+          tl.fromTo(
+            label,
+            { x: -18, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" },
+            "<0.08"
+          );
+        }
+        if (pills.length > 0) {
+          tl.fromTo(
+            pills,
+            { y: 14, scale: 0.9, opacity: 0 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.45,
+              stagger: 0.025,
+              ease: "back.out(1.4)",
+              clearProps: "transform",
+            },
+            "<0.05"
+          );
+        }
+      });
     }, el);
 
     return () => ctx.revert();
@@ -173,7 +208,10 @@ export function StackMatrix() {
             </span>
           </div>
 
-          <div className="ach-grid mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            className="ach-grid mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+            style={{ perspective: "1200px" }}
+          >
             {PROFILE.achievements.map((ach, i) => (
               <HolographicPassCard key={ach.title} ach={ach} index={i} />
             ))}
@@ -185,20 +223,24 @@ export function StackMatrix() {
           <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#D2FF00]">
             04 // TECHNICAL STACK
           </p>
-          <div className="skills-list mt-7 divide-y divide-white/12 border-y border-white/12">
+          <div className="skills-list mt-7 border-b border-white/12">
             {PROFILE.skills.map((group) => (
               <div
                 key={group.label}
-                className="skill-row grid grid-cols-1 items-center gap-4 py-5 md:grid-cols-12"
+                className="skill-row relative grid grid-cols-1 items-center gap-4 py-5 md:grid-cols-12"
               >
-                <div className="font-mono text-xs font-semibold tracking-[0.22em] text-[#D2FF00] md:col-span-3">
+                <span
+                  aria-hidden="true"
+                  className="skill-divider absolute top-0 right-0 left-0 h-px origin-left bg-white/15"
+                />
+                <div className="skill-label font-mono text-xs font-semibold tracking-[0.22em] text-[#D2FF00] md:col-span-3">
                   {group.label}
                 </div>
                 <div className="flex flex-wrap gap-2.5 md:col-span-9">
                   {group.items.map((item) => (
                     <span
                       key={item}
-                      className="border border-white/15 bg-[#111316]/90 px-3.5 py-1.5 font-mono text-xs font-medium text-white transition-all hover:-translate-y-0.5 hover:border-[#D2FF00] hover:bg-[#D2FF00] hover:text-[#090A0B]"
+                      className="skill-pill border border-white/15 bg-[#111316]/90 px-3.5 py-1.5 font-mono text-xs font-medium text-white transition-all duration-200 hover:-translate-y-1 hover:border-[#D2FF00] hover:bg-[#D2FF00] hover:text-[#090A0B] hover:shadow-[0_8px_20px_-8px_rgba(210,255,0,0.55)]"
                     >
                       {item}
                     </span>

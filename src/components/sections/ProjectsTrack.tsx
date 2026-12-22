@@ -159,6 +159,7 @@ export function ProjectsTrack() {
   const [aiSpotlight, setAiSpotlight] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
 
   const active = PROJECTS[activeIdx];
 
@@ -187,23 +188,62 @@ export function ProjectsTrack() {
     if (!el) return;
 
     const ctx = gsap.context(() => {
+      // Header slides up cleanly
       gsap.fromTo(
-        ".proj-reveal",
-        { y: 50, opacity: 0 },
+        ".proj-header-reveal",
+        { y: 38, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.9,
-          stagger: 0.1,
+          duration: 0.85,
           ease: "power4.out",
           clearProps: "transform",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 80%",
-            once: true,
-          },
+          scrollTrigger: { trigger: el, start: "top 82%", once: true },
         }
       );
+
+      // Opposing Split-Curtain Entrance: Left stage unmasks from left, right deck slides from right!
+      gsap.fromTo(
+        ".proj-left-reveal",
+        { x: -58, opacity: 0, clipPath: "inset(0 12% 0 0)" },
+        {
+          x: 0,
+          opacity: 1,
+          clipPath: "inset(0 0% 0 0)",
+          duration: 0.95,
+          ease: "expo.out",
+          clearProps: "transform,clipPath",
+          scrollTrigger: { trigger: el, start: "top 78%", once: true },
+        }
+      );
+
+      gsap.fromTo(
+        ".proj-right-reveal",
+        { x: 54, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.85,
+          stagger: 0.11,
+          ease: "power4.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: el, start: "top 78%", once: true },
+        }
+      );
+
+      // Subtle parallax drift on background PROJECTS ghost text
+      if (ghostRef.current) {
+        gsap.to(ghostRef.current, {
+          xPercent: -18,
+          ease: "none",
+          scrollTrigger: {
+            trigger: el,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.8,
+          },
+        });
+      }
     }, el);
 
     return () => ctx.revert();
@@ -259,6 +299,7 @@ export function ProjectsTrack() {
       `}</style>
 
       <div
+        ref={ghostRef}
         aria-hidden="true"
         className="text-stroke-subtle pointer-events-none absolute -top-6 right-4 hidden font-display text-[13rem] leading-none font-extrabold uppercase select-none lg:block"
       >
@@ -267,7 +308,7 @@ export function ProjectsTrack() {
 
       <div className="relative mx-auto max-w-[1380px] px-6 md:px-10">
         {/* Header */}
-        <div className="proj-reveal mb-14 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="proj-header-reveal mb-14 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#D2FF00]">
               02 // SELECTED BUILDS
@@ -298,7 +339,7 @@ export function ProjectsTrack() {
           <div
             ref={stageRef}
             onMouseMove={handleMouseMove}
-            className={`proj-reveal group relative flex flex-col justify-between overflow-hidden border bg-[#111415]/95 p-7 backdrop-blur-md transition-all duration-500 md:p-9 lg:col-span-7 ${
+            className={`proj-left-reveal group relative flex flex-col justify-between overflow-hidden border bg-[#111415]/95 p-7 backdrop-blur-md transition-all duration-500 md:p-9 lg:col-span-7 ${
               aiSpotlight
                 ? "border-[#D2FF00] shadow-[0_0_55px_-12px_rgba(210,255,0,0.42)]"
                 : "border-white/15"
@@ -434,7 +475,7 @@ export function ProjectsTrack() {
                     type="button"
                     onClick={() => setActiveIdx(idx)}
                     data-cursor="SWITCH"
-                    className={`proj-reveal group relative flex flex-col justify-between overflow-hidden border p-7 text-left transition-all duration-300 ${
+                    className={`proj-right-reveal group relative flex flex-col justify-between overflow-hidden border p-7 text-left transition-all duration-300 ${
                       isSelected
                         ? "lime-glow border-[#D2FF00] bg-[#161B12] -translate-x-1"
                         : "border-white/12 bg-[#111315]/90 hover:-translate-x-1.5 hover:border-white/35 hover:bg-[#16191C]"
@@ -488,7 +529,7 @@ export function ProjectsTrack() {
               target="_blank"
               rel="noreferrer"
               data-cursor="GITHUB"
-              className="proj-reveal group flex items-center justify-between border border-white/15 bg-[#111315]/90 p-6 transition-all hover:border-[#D2FF00] hover:bg-[#161B12]"
+              className="proj-right-reveal group flex items-center justify-between border border-white/15 bg-[#111315]/90 p-6 transition-all hover:-translate-y-0.5 hover:border-[#D2FF00] hover:bg-[#161B12]"
             >
               <div>
                 <div className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#D2FF00]">

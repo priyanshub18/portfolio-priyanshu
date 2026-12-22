@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import { AvatarBust3D } from "@/components/three/AvatarBust3D";
+import { usePortfolio } from "@/components/providers/PortfolioProvider";
 
 /* ============================================================================
    SHADER 1: SLIPSTREAM PARTICLE GALAXY
@@ -36,13 +37,17 @@ const PARTICLE_VERTEX = /* glsl */ `
 `;
 
 const PARTICLE_FRAGMENT = /* glsl */ `
+  uniform float uIsLight;
   varying float vAlpha;
   void main() {
     float dist = length(gl_PointCoord - vec2(0.5));
     if (dist > 0.5) discard;
     float glow = smoothstep(0.5, 0.06, dist);
-    vec3 col = mix(vec3(0.824, 1.0, 0.0), vec3(0.96, 0.98, 0.94), glow * 0.45);
-    gl_FragColor = vec4(col, glow * vAlpha);
+    vec3 darkCol = mix(vec3(0.824, 1.0, 0.0), vec3(0.96, 0.98, 0.94), glow * 0.45);
+    vec3 lightCol = mix(vec3(0.30, 0.45, 0.02), vec3(0.14, 0.18, 0.12), glow * 0.4);
+    vec3 col = mix(darkCol, lightCol, uIsLight);
+    float alphaMul = mix(1.0, 0.55, uIsLight);
+    gl_FragColor = vec4(col, glow * vAlpha * alphaMul);
   }
 `;
 
@@ -70,6 +75,7 @@ const WAVE_VERTEX = /* glsl */ `
 
 const WAVE_FRAGMENT = /* glsl */ `
   uniform float uWaveAlpha;
+  uniform float uIsLight;
   varying float vElev;
   varying vec2 vUv;
 
@@ -77,9 +83,9 @@ const WAVE_FRAGMENT = /* glsl */ `
     float edgeFade = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x)
                    * smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
     float crest = smoothstep(-0.2, 0.75, vElev);
-    vec3 olive = vec3(0.24, 0.32, 0.12);
-    vec3 lime = vec3(0.824, 1.0, 0.0);
-    vec3 col = mix(olive, lime, crest);
+    vec3 darkCol = mix(vec3(0.24, 0.32, 0.12), vec3(0.824, 1.0, 0.0), crest);
+    vec3 lightCol = mix(vec3(0.45, 0.54, 0.32), vec3(0.26, 0.42, 0.0), crest);
+    vec3 col = mix(darkCol, lightCol, uIsLight);
     gl_FragColor = vec4(col, edgeFade * (0.15 + crest * 0.42) * uWaveAlpha);
   }
 `;
@@ -88,10 +94,12 @@ function ContinuousWorldScene({
   scrollRef,
   pointerRef,
   pulseRef,
+  isLight,
 }: {
   scrollRef: React.MutableRefObject<number>;
   pointerRef: React.MutableRefObject<THREE.Vector2>;
   pulseRef: React.MutableRefObject<number>;
+  isLight: boolean;
 }) {
   const { viewport } = useThree();
   const rootRef = useRef<THREE.Group>(null);
@@ -108,6 +116,7 @@ function ContinuousWorldScene({
       uTime: { value: 0 },
       uScroll: { value: 0 },
       uPulse: { value: 0 },
+      uIsLight: { value: 0 },
     }),
     []
   );
@@ -117,6 +126,7 @@ function ContinuousWorldScene({
       uTime: { value: 0 },
       uPointer: { value: new THREE.Vector2(0, 0) },
       uWaveAlpha: { value: 0 },
+      uIsLight: { value: 0 },
     }),
     []
   );
@@ -183,12 +193,14 @@ function ContinuousWorldScene({
       particleMatRef.current.uniforms.uTime.value = t;
       particleMatRef.current.uniforms.uScroll.value = s;
       particleMatRef.current.uniforms.uPulse.value = pulse;
+      particleMatRef.current.uniforms.uIsLight.value = isLight ? 1 : 0;
     }
 
     if (waveMatRef.current) {
       waveMatRef.current.uniforms.uTime.value = t;
       waveMatRef.current.uniforms.uPointer.value.copy(smoothPointer.current);
       waveMatRef.current.uniforms.uWaveAlpha.value = waveBlend;
+      waveMatRef.current.uniforms.uIsLight.value = isLight ? 1 : 0;
     }
 
     if (waveMeshRef.current) {
@@ -215,6 +227,7 @@ function ContinuousWorldScene({
           smoothPointer={smoothPointer}
           pulseRef={pulseRef}
           baseYaw={isDesktop ? -0.22 : 0}
+          isLight={isLight}
         />
 
         {/* Ambient Slipstream Particle Field */}
@@ -226,13 +239,14 @@ function ContinuousWorldScene({
               <bufferAttribute attach="attributes-aPhase" args={[phases, 1]} />
             </bufferGeometry>
             <shaderMaterial
+              key={`particles-${isLight ? "light" : "dark"}`}
               ref={particleMatRef}
               vertexShader={PARTICLE_VERTEX}
               fragmentShader={PARTICLE_FRAGMENT}
               uniforms={particleUniforms}
               transparent
               depthWrite={false}
-              blending={THREE.AdditiveBlending}
+              blending={isLight ? THREE.NormalBlending : THREE.AdditiveBlending}
             />
           </points>
         </group>
@@ -273,6 +287,8 @@ class WorldErrorBoundary extends Component<
 }
 
 export function ContinuousWorldCanvas() {
+  const { theme } = usePortfolio();
+  const isLight = theme === "light";
   const scrollRef = useRef(0);
   const pointerRef = useRef(new THREE.Vector2(0, 0));
   const pulseRef = useRef(0);
@@ -349,6 +365,7 @@ export function ContinuousWorldCanvas() {
               scrollRef={scrollRef}
               pointerRef={pointerRef}
               pulseRef={pulseRef}
+              isLight={isLight}
             />
           </Suspense>
         </Canvas>

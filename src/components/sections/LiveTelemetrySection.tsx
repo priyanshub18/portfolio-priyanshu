@@ -20,6 +20,9 @@ export function LiveTelemetrySection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [data, setData] = useState<TelemetryPayload | null>(null);
   const [hoveredDay, setHoveredDay] = useState<{ date: string; count: number } | null>(null);
+  const [inView, setInView] = useState(false);
+  const [displayGithub, setDisplayGithub] = useState(0);
+  const [displayLeetcode, setDisplayLeetcode] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -41,10 +44,11 @@ export function LiveTelemetrySection() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".tele-reveal",
-        { y: 44, opacity: 0 },
+        { y: 38, opacity: 0, scale: 0.985 },
         {
           y: 0,
           opacity: 1,
+          scale: 1,
           duration: 0.85,
           stagger: 0.1,
           ease: "power4.out",
@@ -53,6 +57,25 @@ export function LiveTelemetrySection() {
             trigger: el,
             start: "top 82%",
             once: true,
+            onEnter: () => setInView(true),
+          },
+        }
+      );
+
+      gsap.fromTo(
+        ".repo-card-anim",
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 70%",
+            once: true,
           },
         }
       );
@@ -60,6 +83,47 @@ export function LiveTelemetrySection() {
 
     return () => ctx.revert();
   }, []);
+
+  // Smooth telemetry counter roll-up once section is in view and live data is loaded
+  useEffect(() => {
+    if (!inView || !data) return;
+
+    const ghTarget = data.github.totalContributions || 0;
+    const lcTarget = data.leetcode.totalSolved || 0;
+    const counters = { gh: 0, lc: 0 };
+
+    const tween = gsap.to(counters, {
+      gh: ghTarget,
+      lc: lcTarget,
+      duration: 1.25,
+      ease: "power3.out",
+      onUpdate: () => {
+        setDisplayGithub(Math.round(counters.gh));
+        setDisplayLeetcode(Math.round(counters.lc));
+      },
+    });
+
+    // Cascading left-to-right LED boot wave across heatmap columns
+    const cols = sectionRef.current?.querySelectorAll(".heatmap-col");
+    if (cols && cols.length > 0) {
+      gsap.fromTo(
+        cols,
+        { opacity: 0, scaleY: 0.4, transformOrigin: "bottom" },
+        {
+          opacity: 1,
+          scaleY: 1,
+          duration: 0.45,
+          stagger: 0.018,
+          ease: "power2.out",
+          clearProps: "transform",
+        }
+      );
+    }
+
+    return () => {
+      tween.kill();
+    };
+  }, [inView, data]);
 
   // Group contributions into 7-row columns (weeks)
   const weeks: Array<Array<{ date: string; count: number; level: number }>> = [];
@@ -123,8 +187,8 @@ export function LiveTelemetrySection() {
                     </span>
                   ) : (
                     <span>
-                      <span className="font-bold text-[#D2FF00]">
-                        {data ? data.github.totalContributions : "—"}
+                      <span className="font-bold tabular-nums text-[#D2FF00]">
+                        {data ? (inView ? displayGithub : data.github.totalContributions) : "—"}
                       </span>{" "}
                       contributions / yr •{" "}
                       <span className="text-[#C5CBC0]">
@@ -140,7 +204,7 @@ export function LiveTelemetrySection() {
                 {weeks.length > 0 ? (
                   <div className="flex min-w-[540px] justify-between gap-1">
                     {weeks.map((week, wIdx) => (
-                      <div key={wIdx} className="flex flex-1 flex-col gap-1">
+                      <div key={wIdx} className="heatmap-col flex flex-1 flex-col gap-1">
                         {week.map((day) => (
                           <button
                             key={day.date}
@@ -201,7 +265,7 @@ export function LiveTelemetrySection() {
                     href={repo.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex flex-col justify-between border border-white/10 bg-[#090A0B] p-3.5 transition-colors hover:border-[#D2FF00]/60"
+                    className="repo-card-anim group flex flex-col justify-between border border-white/10 bg-[#090A0B] p-3.5 transition-all duration-200 hover:-translate-y-1 hover:border-[#D2FF00]/65 hover:shadow-[0_10px_28px_-12px_rgba(210,255,0,0.28)]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate font-mono text-xs font-bold text-white group-hover:text-[#D2FF00]">
@@ -247,8 +311,8 @@ export function LiveTelemetrySection() {
                   <div className="font-mono text-[10px] tracking-[0.2em] text-[#989E95]">
                     PROBLEMS SOLVED
                   </div>
-                  <div className="mt-1 font-display text-6xl leading-none font-extrabold text-[#D2FF00]">
-                    {data ? data.leetcode.totalSolved : "—"}
+                  <div className="mt-1 font-display text-6xl leading-none font-extrabold tabular-nums text-[#D2FF00]">
+                    {data ? (inView ? displayLeetcode : data.leetcode.totalSolved) : "—"}
                   </div>
                 </div>
                 {data?.leetcode.ranking && (
@@ -289,8 +353,8 @@ export function LiveTelemetrySection() {
                       </div>
                       <div className="h-2 w-full overflow-hidden bg-white/10">
                         <div
-                          className={`h-full transition-all duration-700 ${tier.barClass}`}
-                          style={{ width: `${data ? Math.max(6, pct) : 0}%` }}
+                          className={`h-full transition-all duration-1000 ease-out ${tier.barClass}`}
+                          style={{ width: `${data && inView ? Math.max(6, pct) : 0}%` }}
                         />
                       </div>
                     </div>

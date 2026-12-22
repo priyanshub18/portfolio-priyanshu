@@ -86,6 +86,7 @@ const BUST_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uPulse;
   uniform float uOpacity;
+  uniform float uIsLight;
   uniform vec2 uPointer;
 
   varying vec2 vUv;
@@ -116,7 +117,7 @@ const BUST_FRAGMENT = /* glsl */ `
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
     float leftRimBias = smoothstep(0.58, 0.14, vUv.x);
 
-    vec3 signalLime = vec3(0.824, 1.0, 0.0);
+    vec3 signalLime = mix(vec3(0.824, 1.0, 0.0), vec3(0.32, 0.46, 0.0), uIsLight);
     vec3 coolWhite = vec3(0.96, 0.98, 0.94);
 
     // Subtle periodic glasses reflection glint
@@ -139,10 +140,11 @@ const BUST_FRAGMENT = /* glsl */ `
     color += coolWhite * specKey * 0.09;
     color += coolWhite * lensGlint * 0.16;
 
-    // Gentle #D2FF00 rim tie-in along the left edge + click pulse glow
+    // Gentle rim tie-in along left edge + click pulse glow
     float rimWeight = smoothstep(0.25, 0.72, tex.a);
-    color += signalLime * fresnel * (0.10 + leftRimBias * 0.18 + uPulse * 0.55) * rimWeight;
-    color += signalLime * (clickScanBand * 0.32 + contourLine * uPulse * 0.45) * rimWeight;
+    float rimIntensity = mix(0.10 + leftRimBias * 0.18, 0.05 + leftRimBias * 0.10, uIsLight);
+    color += signalLime * fresnel * (rimIntensity + uPulse * 0.52) * rimWeight;
+    color += signalLime * (clickScanBand * 0.30 + contourLine * uPulse * 0.42) * rimWeight;
 
     gl_FragColor = vec4(color, tex.a * uOpacity);
   }
@@ -161,6 +163,7 @@ const BACKLIGHT_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uOpacity;
   uniform float uPulse;
+  uniform float uIsLight;
   varying vec2 vUv;
 
   void main() {
@@ -168,8 +171,11 @@ const BACKLIGHT_FRAGMENT = /* glsl */ `
     float radialFade = smoothstep(0.48, 0.16, dist);
     float glow = exp(-dist * dist * 6.2) * radialFade;
     float breathe = 0.88 + 0.12 * sin(uTime * 1.35);
-    vec3 col = mix(vec3(0.18, 0.24, 0.06), vec3(0.824, 1.0, 0.0), glow * 0.45);
-    gl_FragColor = vec4(col, glow * (0.18 + uPulse * 0.24) * breathe * uOpacity);
+    vec3 darkCol = mix(vec3(0.18, 0.24, 0.06), vec3(0.824, 1.0, 0.0), glow * 0.45);
+    vec3 lightCol = mix(vec3(0.75, 0.86, 0.32), vec3(0.82, 0.96, 0.12), glow * 0.5);
+    vec3 col = mix(darkCol, lightCol, uIsLight);
+    float alphaBase = mix(0.18, 0.22, uIsLight);
+    gl_FragColor = vec4(col, glow * (alphaBase + uPulse * 0.24) * breathe * uOpacity);
   }
 `;
 
@@ -178,11 +184,13 @@ export function AvatarBust3D({
   smoothPointer,
   pulseRef,
   baseYaw = 0,
+  isLight = false,
 }: {
   smoothScroll: React.MutableRefObject<number>;
   smoothPointer: React.MutableRefObject<THREE.Vector2>;
   pulseRef: React.MutableRefObject<number>;
   baseYaw?: number;
+  isLight?: boolean;
 }) {
   const bustGroupRef = useRef<THREE.Group>(null);
   const matRef = useRef<THREE.ShaderMaterial>(null);
@@ -212,6 +220,7 @@ export function AvatarBust3D({
       uTime: { value: 0 },
       uPulse: { value: 0 },
       uOpacity: { value: 1 },
+      uIsLight: { value: 0 },
       uDepthScale: { value: 0.46 },
       uPointer: { value: new THREE.Vector2(0, 0) },
     }),
@@ -223,6 +232,7 @@ export function AvatarBust3D({
       uTime: { value: 0 },
       uOpacity: { value: 1 },
       uPulse: { value: 0 },
+      uIsLight: { value: 0 },
     }),
     []
   );
@@ -243,6 +253,7 @@ export function AvatarBust3D({
       matRef.current.uniforms.uTime.value = t;
       matRef.current.uniforms.uPulse.value = pulse;
       matRef.current.uniforms.uOpacity.value = clampedOpacity;
+      matRef.current.uniforms.uIsLight.value = isLight ? 1 : 0;
       matRef.current.uniforms.uPointer.value.copy(smoothPointer.current);
     }
 
@@ -250,6 +261,7 @@ export function AvatarBust3D({
       glowMatRef.current.uniforms.uTime.value = t;
       glowMatRef.current.uniforms.uOpacity.value = clampedOpacity;
       glowMatRef.current.uniforms.uPulse.value = pulse;
+      glowMatRef.current.uniforms.uIsLight.value = isLight ? 1 : 0;
     }
 
     if (bustGroupRef.current) {
@@ -273,14 +285,14 @@ export function AvatarBust3D({
       <mesh position={[0, -0.04, -0.35]}>
         <planeGeometry args={[4.5, 4.5]} />
         <shaderMaterial
-          key="color-backlight-v3"
+          key={`color-backlight-${isLight ? "light" : "dark"}`}
           ref={glowMatRef}
           vertexShader={BACKLIGHT_VERTEX}
           fragmentShader={BACKLIGHT_FRAGMENT}
           uniforms={glowUniforms}
           transparent
           depthWrite={false}
-          blending={THREE.AdditiveBlending}
+          blending={isLight ? THREE.NormalBlending : THREE.AdditiveBlending}
         />
       </mesh>
 

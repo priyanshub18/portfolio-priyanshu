@@ -4,6 +4,8 @@ export interface ExperienceItem {
   period: string;
   company: string;
   companyTag: string;
+  logoUrl: string;
+  logoSurface: "dark" | "light" | "brand";
   role: string;
   location: string;
   headlineMetric: string;
@@ -22,6 +24,8 @@ export const EXPERIENCES: ExperienceItem[] = [
     period: "SEP 2026 — OCT 2026",
     company: "Decawork AI",
     companyTag: "Y COMBINATOR S26",
+    logoUrl: "/logos/decawork.svg",
+    logoSurface: "dark",
     role: "Founding Engineer Intern",
     location: "Remote",
     headlineMetric: "<10s",
@@ -53,6 +57,8 @@ export const EXPERIENCES: ExperienceItem[] = [
     period: "JUN 2026 — AUG 2026",
     company: "American Express",
     companyTag: "FINTECH & OPEN BANKING",
+    logoUrl: "/logos/american-express.svg",
+    logoSurface: "brand",
     role: "Product Development Intern",
     location: "Gurugram, India",
     headlineMetric: "$2.8M",
@@ -84,6 +90,8 @@ export const EXPERIENCES: ExperienceItem[] = [
     period: "SEP 2025 — APR 2026",
     company: "Interact AI",
     companyTag: "HUMANISYS AI • ENTERPRISE SAAS",
+    logoUrl: "/logos/interact-ai.svg",
+    logoSurface: "dark",
     role: "Software Engineer Intern",
     location: "Hybrid",
     headlineMetric: "-60%",
@@ -115,6 +123,8 @@ export const EXPERIENCES: ExperienceItem[] = [
     period: "APR 2025 — AUG 2025",
     company: "Examate",
     companyTag: "EDTECH INFRASTRUCTURE",
+    logoUrl: "/logos/examate.svg",
+    logoSurface: "light",
     role: "Software Engineer Intern",
     location: "Remote",
     headlineMetric: "<100ms",

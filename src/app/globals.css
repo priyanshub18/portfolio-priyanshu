@@ -194,3 +194,182 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* ============================================================================
+   CIRCULAR RIPPLE VIEW TRANSITION (LIGHT <-> DARK MODE)
+   ============================================================================ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* ============================================================================
+   LIGHT EDITORIAL MOTORSPORT THEME ("PADDOCK CHALK PAPER")
+   ============================================================================ */
+html[data-theme="light"] {
+  --bg-obsidian: #f4f5f0;
+  --bg-carbon: #ffffff;
+  --bg-elevated: #eaECE5;
+  --bg-paddock: #eef2e3;
+  --accent-lime: #4c7000;
+  --accent-moss: #3d5c00;
+  --text-primary: #0e110f;
+  --text-secondary: #2d342e;
+  --text-muted: #5f6860;
+  --border-hairline: rgba(14, 17, 15, 0.11);
+  --border-strong: rgba(14, 17, 15, 0.22);
+  --border-lime: rgba(76, 112, 0, 0.45);
+  background-color: #f4f5f0;
+  color: #0e110f;
+  color-scheme: light;
+}
+
+html[data-theme="light"] body {
+  background-color: #f4f5f0 !important;
+  color: #0e110f !important;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #ebece6;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(76, 112, 0, 0.45);
+}
+
+html[data-theme="light"] .text-hero-shadow {
+  text-shadow: none;
+}
+
+html[data-theme="light"] .text-stroke-subtle {
+  -webkit-text-stroke: 1px rgba(76, 112, 0, 0.14);
+}
+
+html[data-theme="light"] .lime-glow {
+  box-shadow:
+    0 0 0 1px rgba(76, 112, 0, 0.45),
+    0 20px 44px -16px rgba(76, 112, 0, 0.22);
+}
+
+html[data-theme="light"] .grain-overlay {
+  background-image: radial-gradient(rgba(14, 17, 15, 0.04) 1px, transparent 0);
+}
+
+/* Light-mode surface remapping (preserves intentional dark logo tiles via data-keep-dark) */
+html[data-theme="light"] [class*="bg-[#090A0B]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#0B0D0B]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#0B0F0A]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#0A0C0B]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#0B0D0C]"]:not([data-keep-dark="true"]) {
+  background-color: rgba(244, 245, 240, 0.94) !important;
+}
+
+html[data-theme="light"] [class*="bg-[#101314]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#111315]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#111316]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#111415]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#121416]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#0D100F]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#0D1011]"]:not([data-keep-dark="true"]),
+html[data-theme="light"] [class*="bg-[#0C0F0E]"]:not([data-keep-dark="true"]) {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 12px 34px -14px rgba(14, 17, 15, 0.1);
+}
+
+html[data-theme="light"] [class*="bg-[#151A11]"],
+html[data-theme="light"] [class*="bg-[#161B12]"] {
+  background-color: #eef5dc !important;
+}
+
+html[data-theme="light"] [class*="bg-white/[0.03]"],
+html[data-theme="light"] [class*="bg-white/[0.04]"],
+html[data-theme="light"] [class*="bg-white/[0.05]"],
+html[data-theme="light"] [class*="bg-white/10"] {
+  background-color: rgba(14, 17, 15, 0.05) !important;
+}
+
+/* Light-mode crisp ink hierarchy */
+html[data-theme="light"] .text-white:not([data-keep-dark="true"]) {
+  color: #0e110f !important;
+}
+
+html[data-theme="light"] [class*="text-[#E4E7E0]"],
+html[data-theme="light"] [class*="text-[#EBEEE6]"],
+html[data-theme="light"] [class*="text-[#EFF2EB]"],
+html[data-theme="light"] [class*="text-[#E2E6DE]"] {
+  color: #1f2520 !important;
+}
+
+html[data-theme="light"] [class*="text-[#D4D8D0]"],
+html[data-theme="light"] [class*="text-[#C5CBC0]"] {
+  color: #3d463e !important;
+}
+
+html[data-theme="light"] [class*="text-[#989E95]"],
+html[data-theme="light"] [class*="text-[#8B9288]"],
+html[data-theme="light"] [class*="text-[#8E958B]"],
+html[data-theme="light"] [class*="text-[#80877D]"] {
+  color: #5e675f !important;
+}
+
+/* High-contrast racing olive for #D2FF00 text on light surfaces (WCAG AAA) */
+html[data-theme="light"] .text-\[\#D2FF00\] {
+  color: #4a6e00 !important;
+}
+
+/* Keep solid #D2FF00 buttons/badges punchy with deep dark #090A0B text */
+html[data-theme="light"] .bg-\[\#D2FF00\] {
+  background-color: #c8f500 !important;
+  color: #090a0b !important;
+}
+
+html[data-theme="light"] .bg-\[\#D2FF00\] .text-\[\#090A0B\],
+html[data-theme="light"] .bg-\[\#D2FF00\] > span {
+  color: #090a0b !important;
+}
+
+html[data-theme="light"] [class*="bg-[#D2FF00]/10"],
+html[data-theme="light"] [class*="bg-[#D2FF00]/12"] {
+  background-color: rgba(164, 214, 0, 0.18) !important;
+}
+
+/* Light-mode hairline borders */
+html[data-theme="light"] [class*="border-white/10"],
+html[data-theme="light"] [class*="border-white/12"],
+html[data-theme="light"] [class*="border-white/15"],
+html[data-theme="light"] [class*="border-white/18"],
+html[data-theme="light"] [class*="border-white/20"],
+html[data-theme="light"] [class*="border-white/25"] {
+  border-color: rgba(14, 17, 15, 0.14) !important;
+}
+
+html[data-theme="light"] [class*="border-[#D2FF00]"] {
+  border-color: rgba(76, 112, 0, 0.55) !important;
+}
+
+html[data-theme="light"] [class*="divide-white/12"] > :not(:first-child) {
+  border-color: rgba(14, 17, 15, 0.12) !important;
+}
+
+html[data-theme="light"] input::placeholder {
+  color: #6b746c !important;
+}
+
+html[data-theme="light"] .btn-wipe::before {
+  background: #0e110f;
+}
+
+html[data-theme="light"] .btn-wipe:hover,
+html[data-theme="light"] .btn-wipe:hover span,
+html[data-theme="light"] .btn-wipe:hover svg {
+  color: #d2ff00 !important;
+}

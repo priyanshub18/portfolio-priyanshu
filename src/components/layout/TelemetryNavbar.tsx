@@ -2,21 +2,34 @@
 
 import React, { useEffect, useState } from "react";
 import { TransitionLink } from "@/components/layout/TransitionLink";
-import { FileText, Sparkles, Terminal } from "lucide-react";
+import { FileText, Moon, Sparkles, Sun, Terminal } from "lucide-react";
 import { usePortfolio } from "@/components/providers/PortfolioProvider";
 import { PROFILE } from "@/data/profile";
 
 export function TelemetryNavbar() {
-  const { setCmdOpen } = usePortfolio();
+  const { setCmdOpen, theme, toggleTheme } = usePortfolio();
   const [scrollPct, setScrollPct] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
 
   useEffect(() => {
+    const sectionIds = ["experience", "projects", "telemetry", "stack", "contact"];
     const onScroll = () => {
       const top = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       setScrolled(top > 24);
       setScrollPct(docHeight > 0 ? Math.min(100, Math.round((top / docHeight) * 100)) : 0);
+
+      let current = "";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.42 && rect.bottom >= 80) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
     };
 
     onScroll();
@@ -59,23 +72,64 @@ export function TelemetryNavbar() {
             <span>ASK AI</span>
           </button>
           {[
-            { label: "01. EXPERIENCE", href: "/#experience" },
-            { label: "02. PROJECTS", href: "/#projects" },
-            { label: "03. TELEMETRY", href: "/#telemetry" },
-            { label: "04. STACK", href: "/#stack" },
-            { label: "05. CONTACT", href: "/#contact" },
-          ].map((link) => (
-            <TransitionLink
-              key={link.href}
-              href={link.href}
-              className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#C5CBC0] transition-colors hover:text-[#D2FF00]"
-            >
-              {link.label}
-            </TransitionLink>
-          ))}
+            { id: "experience", label: "01. EXPERIENCE", href: "/#experience" },
+            { id: "projects", label: "02. PROJECTS", href: "/#projects" },
+            { id: "telemetry", label: "03. TELEMETRY", href: "/#telemetry" },
+            { id: "stack", label: "04. STACK", href: "/#stack" },
+            { id: "contact", label: "05. CONTACT", href: "/#contact" },
+          ].map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <TransitionLink
+                key={link.href}
+                href={link.href}
+                className={`relative py-1 font-mono text-[11px] font-medium tracking-[0.18em] transition-colors hover:text-[#D2FF00] ${
+                  isActive ? "text-[#D2FF00]" : "text-[#C5CBC0]"
+                }`}
+              >
+                <span>{link.label}</span>
+                <span
+                  className={`absolute right-0 bottom-0 left-0 h-[2px] origin-left bg-[#D2FF00] transition-transform duration-300 ${
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+              </TransitionLink>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2.5">
+          {/* Circular-Ripple Light/Dark Mode Toggle */}
+          <button
+            type="button"
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              toggleTheme({
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+              });
+            }}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            data-cursor={theme === "dark" ? "LIGHT" : "DARK"}
+            className="group relative flex h-8 w-8 items-center justify-center overflow-hidden border border-white/15 bg-[#121416]/90 text-[#D2FF00] transition-all duration-300 hover:border-[#D2FF00] hover:scale-105 active:scale-95"
+          >
+            <Sun
+              className={`h-3.5 w-3.5 transition-all duration-300 ${
+                theme === "dark"
+                  ? "rotate-0 scale-100 opacity-100"
+                  : "absolute -rotate-90 scale-0 opacity-0"
+              }`}
+            />
+            <Moon
+              className={`h-3.5 w-3.5 transition-all duration-300 ${
+                theme === "light"
+                  ? "rotate-0 scale-100 opacity-100"
+                  : "absolute rotate-90 scale-0 opacity-0"
+              }`}
+            />
+          </button>
+
           <button
             type="button"
             onClick={() => setCmdOpen(true)}

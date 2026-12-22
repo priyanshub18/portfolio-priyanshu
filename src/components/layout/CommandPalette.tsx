@@ -34,7 +34,7 @@ export function CommandPalette() {
 
 function CommandPaletteDialog() {
   const { navigateWithTransition } = usePageTransition();
-  const { setCmdOpen, showToast } = usePortfolio();
+  const { setCmdOpen, showToast, theme, toggleTheme } = usePortfolio();
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -98,6 +98,17 @@ function CommandPaletteDialog() {
         run: () => go(`/projects/${p.slug}`),
       })),
       {
+        id: "act-theme",
+        group: "ACTIONS",
+        label: theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode",
+        hint: "Ripple",
+        icon: "action",
+        run: () => {
+          setCmdOpen(false);
+          toggleTheme({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+        },
+      },
+      {
         id: "act-resume",
         group: "ACTIONS",
         label: "Open Resume PDF",
@@ -121,7 +132,7 @@ function CommandPaletteDialog() {
         },
       },
     ];
-  }, [navigateWithTransition, setCmdOpen, showToast]);
+  }, [navigateWithTransition, setCmdOpen, showToast, theme, toggleTheme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

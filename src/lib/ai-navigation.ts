@@ -310,10 +310,14 @@ export function getContextualFollowUps(dest: AIDestination): string[] {
 export function navigateToAIDestination(detail: AINavigateEventDetail) {
   if (typeof window === "undefined") return;
 
-  window.dispatchEvent(
-    new CustomEvent<AINavigateEventDetail>("portfolio:ai-navigate", { detail })
-  );
+  const navEvent = new CustomEvent<AINavigateEventDetail>("portfolio:ai-navigate", {
+    detail,
+    cancelable: true,
+  });
+  const shouldDefaultScroll = window.dispatchEvent(navEvent);
   window.dispatchEvent(new CustomEvent("portfolio:pulse-3d"));
+
+  if (!shouldDefaultScroll) return;
 
   window.setTimeout(() => {
     const target = document.getElementById(detail.sectionId);

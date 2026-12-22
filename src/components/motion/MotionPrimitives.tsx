@@ -59,6 +59,11 @@ export function RevealBlock({
   );
 }
 
+/**
+ * Scroll-velocity reactive marquee: smoothly speeds up on scroll,
+ * reverses direction when scrolling up, subtly tilts with momentum,
+ * and eases down on hover so visitors can read every item.
+ */
 export function VelocityMarquee({
   items,
   accent = false,
@@ -66,17 +71,79 @@ export function VelocityMarquee({
   items: string[];
   accent?: boolean;
 }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const hoveredRef = useRef(false);
   const repeated = [...items, ...items, ...items, ...items];
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    let offset = 0;
+    let direction = -1;
+    let boost = 0;
+    const setSkew = gsap.quickTo(track, "skewX", {
+      duration: 0.35,
+      ease: "power3.out",
+    });
+
+    const st = ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => {
+        const v = self.getVelocity();
+        if (Math.abs(v) > 25) {
+          direction = v > 0 ? -1 : 1;
+          boost = Math.min(6.5, Math.abs(v) / 360);
+          setSkew(gsap.utils.clamp(-4, 4, -v / 420));
+        }
+      },
+    });
+
+    const tick = (_time: number, deltaTime: number) => {
+      const dt = Math.min(deltaTime / 1000, 0.05);
+      const halfWidth = track.scrollWidth / 2;
+      if (halfWidth <= 0) return;
+
+      const baseSpeed = hoveredRef.current ? 28 : 88;
+      boost *= Math.exp(-4.5 * dt);
+      if (boost < 0.05) setSkew(0);
+
+      offset += direction * baseSpeed * (1 + boost) * dt;
+      if (offset <= -halfWidth) offset += halfWidth;
+      if (offset >= 0) offset -= halfWidth;
+
+      track.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
+    };
+
+    gsap.ticker.add(tick);
+    return () => {
+      gsap.ticker.remove(tick);
+      st.kill();
+    };
+  }, []);
 
   return (
     <div
+      onMouseEnter={() => {
+        hoveredRef.current = true;
+      }}
+      onMouseLeave={() => {
+        hoveredRef.current = false;
+      }}
       className={`relative z-20 overflow-hidden border-y py-3.5 select-none ${
         accent
           ? "border-[#D2FF00] bg-[#D2FF00] text-[#090A0B]"
           : "border-white/12 bg-[#111315] text-white"
       }`}
     >
-      <div className="animate-marquee flex w-max items-center gap-10 whitespace-nowrap">
+      <div
+        ref={trackRef}
+        className="flex w-max items-center gap-10 whitespace-nowrap will-change-transform"
+      >
         {repeated.map((text, i) => (
           <div key={`${text}-${i}`} className="flex items-center gap-10">
             <span className="font-display text-xl font-extrabold tracking-[0.06em] uppercase md:text-2xl">

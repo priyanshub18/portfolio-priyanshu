@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { TransitionLink } from "@/components/layout/TransitionLink";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, MapPin } from "lucide-react";
@@ -58,10 +59,35 @@ export default async function ExperienceDetailPage({
             </span>
           </div>
 
-          <h1 className="mt-5 font-display text-[clamp(3.2rem,7.5vw,6rem)] leading-[0.88] font-extrabold text-white uppercase">
-            {exp.company}
-          </h1>
-          <p className="mt-2 font-editorial text-3xl text-[#D2FF00] md:text-4xl">{exp.role}</p>
+          <div className="mt-5 flex items-center gap-5">
+            <div
+              data-keep-dark={exp.logoSurface === "dark" ? "true" : undefined}
+              className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border shadow-xl md:h-20 md:w-20 ${
+                exp.logoSurface === "light"
+                  ? "border-white/25 bg-[#F4F6FB] p-2.5"
+                  : exp.logoSurface === "brand"
+                    ? "border-white/20 bg-[#006FCF]"
+                    : "border-white/15 bg-[#090A0B]"
+              }`}
+            >
+              <Image
+                src={exp.logoUrl}
+                alt={`${exp.company} logo`}
+                width={80}
+                height={80}
+                unoptimized
+                className={`h-full w-full ${
+                  exp.logoSurface === "light" ? "object-contain" : "object-cover"
+                }`}
+              />
+            </div>
+            <div>
+              <h1 className="font-display text-[clamp(3.2rem,7.5vw,6rem)] leading-[0.88] font-extrabold text-white uppercase">
+                {exp.company}
+              </h1>
+              <p className="mt-2 font-editorial text-3xl text-[#D2FF00] md:text-4xl">{exp.role}</p>
+            </div>
+          </div>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#E2E6DE] md:text-lg">
             {exp.summary}
           </p>
@@ -135,14 +161,37 @@ export default async function ExperienceDetailPage({
             href={`/experience/${nextExp.slug}`}
             className="group flex items-center justify-between border border-white/15 bg-[#121416] p-7 transition-colors hover:border-[#D2FF00]"
           >
-            <div>
-              <div className="font-mono text-xs font-semibold tracking-[0.22em] text-[#D2FF00]">
-                {`NEXT EXPERIENCE // ${nextExp.index}`}
+            <div className="flex items-center gap-4">
+              <div
+                data-keep-dark={nextExp.logoSurface === "dark" ? "true" : undefined}
+                className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border ${
+                  nextExp.logoSurface === "light"
+                    ? "border-white/25 bg-[#F4F6FB] p-2"
+                    : nextExp.logoSurface === "brand"
+                      ? "border-white/20 bg-[#006FCF]"
+                      : "border-white/15 bg-[#090A0B]"
+                }`}
+              >
+                <Image
+                  src={nextExp.logoUrl}
+                  alt={`${nextExp.company} logo`}
+                  width={56}
+                  height={56}
+                  unoptimized
+                  className={`h-full w-full ${
+                    nextExp.logoSurface === "light" ? "object-contain" : "object-cover"
+                  }`}
+                />
               </div>
-              <div className="mt-1.5 font-display text-4xl font-extrabold text-white uppercase group-hover:text-[#D2FF00]">
-                {nextExp.company}
+              <div>
+                <div className="font-mono text-xs font-semibold tracking-[0.22em] text-[#D2FF00]">
+                  {`NEXT EXPERIENCE // ${nextExp.index}`}
+                </div>
+                <div className="mt-1.5 font-display text-4xl font-extrabold text-white uppercase group-hover:text-[#D2FF00]">
+                  {nextExp.company}
+                </div>
+                <div className="mt-1 font-mono text-xs text-[#C5CBC0]">{nextExp.role}</div>
               </div>
-              <div className="mt-1 font-mono text-xs text-[#C5CBC0]">{nextExp.role}</div>
             </div>
             <div className="flex h-12 w-12 items-center justify-center bg-[#D2FF00] text-[#090A0B]">
               <ArrowUpRight className="h-5 w-5" />
