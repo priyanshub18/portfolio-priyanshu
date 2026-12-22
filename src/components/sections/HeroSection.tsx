@@ -10,8 +10,6 @@ import { EXPERIENCES } from "@/data/experience";
 import {
   type AIAskResponse,
   broadcastAIAnswer,
-  buildLinksForDestination,
-  getContextualFollowUps,
   navigateToAIDestination,
   nextAIEntryId,
   resolveHybridDestination,
@@ -110,25 +108,14 @@ export function HeroSection() {
 
     // 1. Hybrid 0ms navigation: resolve destination & start gliding immediately!
     const localDest = resolveHybridDestination(trimmed);
-    const localLinks = buildLinksForDestination(localDest);
-    const localFollowUps = getContextualFollowUps(localDest);
     const entryId = nextAIEntryId();
 
     setLoading(true);
     setQuery("");
-
-    broadcastAIAnswer({
-      id: entryId,
-      question: trimmed,
-      answer: "",
-      loading: true,
-      destination: localDest,
-      links: localLinks,
-      followUps: localFollowUps,
-    });
+    window.dispatchEvent(new CustomEvent("portfolio:ai-loading", { detail: { loading: true } }));
     navigateToAIDestination(localDest);
 
-    // 2. Generate natural tailored response in parallel
+    // 2. Generate tailored response in parallel; reveal answer card only once ready
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
@@ -149,6 +136,7 @@ export function HeroSection() {
       }
     } finally {
       setLoading(false);
+      window.dispatchEvent(new CustomEvent("portfolio:ai-loading", { detail: { loading: false } }));
     }
   };
 

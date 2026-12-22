@@ -20,8 +20,6 @@ import {
   type AIAskResponse,
   type AILinkItem,
   broadcastAIAnswer,
-  buildLinksForDestination,
-  getContextualFollowUps,
   navigateToAIDestination,
   nextAIEntryId,
   resolveHybridDestination,
@@ -51,7 +49,7 @@ export function FloatingAIDock() {
 
     const onAnswer = (e: Event) => {
       const detail = (e as CustomEvent<AIAnswerEventDetail>).detail;
-      if (!detail) return;
+      if (!detail || detail.loading || !detail.answer) return;
 
       setHistory((prev) => {
         const existingIdx = prev.findIndex((item) => item.id === detail.id);
@@ -66,6 +64,12 @@ export function FloatingAIDock() {
         return next;
       });
       setAnswerOpen(true);
+    };
+
+    const onLoading = (e: Event) => {
+      const isLoad = Boolean((e as CustomEvent<{ loading?: boolean }>).detail?.loading);
+      setLoading(isLoad);
+      if (isLoad) setAnswerOpen(false);
     };
 
     const onFocusAI = () => {
@@ -94,12 +98,14 @@ export function FloatingAIDock() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("portfolio:ai-answer", onAnswer);
+    window.addEventListener("portfolio:ai-loading", onLoading);
     window.addEventListener("portfolio:focus-ai", onFocusAI);
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("portfolio:ai-answer", onAnswer);
+      window.removeEventListener("portfolio:ai-loading", onLoading);
       window.removeEventListener("portfolio:focus-ai", onFocusAI);
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -132,27 +138,16 @@ export function FloatingAIDock() {
     const trimmed = raw.trim();
     if (!trimmed || loading) return;
 
-    // 1. Hybrid 0ms instant navigation
+    // 1. Hybrid 0ms instant navigation while keeping answer card hidden until ready
     const localDest = resolveHybridDestination(trimmed);
-    const localLinks = buildLinksForDestination(localDest);
-    const localFollowUps = getContextualFollowUps(localDest);
     const entryId = nextAIEntryId();
 
     setLoading(true);
+    setAnswerOpen(false);
     setQuery("");
-
-    broadcastAIAnswer({
-      id: entryId,
-      question: trimmed,
-      answer: "",
-      loading: true,
-      destination: localDest,
-      links: localLinks,
-      followUps: localFollowUps,
-    });
     navigateToAIDestination(localDest);
 
-    // 2. Fetch natural text response in parallel
+    // 2. Fetch natural text response in parallel; reveal answer card only once ready
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
@@ -221,8 +216,8 @@ export function FloatingAIDock() {
       }`}
     >
       <div className="pointer-events-auto w-full max-w-[740px]">
-        {/* Sleek Glassmorphic Assistant Answer Card */}
-        {activeAnswer && answerOpen && (
+        {/* Sleek Glassmorphic Assistant Answer Card — only shown once answer is ready */}
+        {activeAnswer && !activeAnswer.loading && activeAnswer.answer && answerOpen && (
           <div className="mb-2.5 overflow-hidden rounded-2xl border border-white/15 bg-[#0C0F0E]/92 p-4 shadow-[0_24px_64px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:p-5">
             {/* Header: Active Destination Pill + History Stepper + Close */}
             <div className="flex items-center justify-between gap-3">
