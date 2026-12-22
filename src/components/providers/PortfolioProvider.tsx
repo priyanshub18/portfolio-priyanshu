@@ -59,7 +59,7 @@ function spawnRippleFrontier(x: number, y: number, radius: number, nextTheme: Th
 export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [theme, setTheme] = useState<ThemeMode>("dark");
+  const [theme, setTheme] = useState<ThemeMode>("light");
 
   // Sync initial theme from DOM attribute set by the pre-hydration inline script
   useEffect(() => {
